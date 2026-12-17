@@ -106,6 +106,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .legal p{margin:0 0 8px}
 .legal b{color:var(--text);font-weight:600}
 .legal a{color:var(--accent)}
+.delrow{display:flex;justify-content:center;margin-top:4px}
+.btn:disabled{opacity:.45}
 .cta{position:fixed;left:0;right:0;bottom:0;padding:14px calc(16px + var(--sar)) calc(14px + var(--sab)) calc(16px + var(--sal));
   background:linear-gradient(to top,var(--bg) 62%,transparent)}
 .cta>*{max-width:608px;margin:0 auto;display:block}
@@ -213,6 +215,13 @@ audio{width:100%;margin:6px 0 12px}
   </section>
 
   <details class="card help guide" id="guide"><summary>How to use</summary>
+    <h3>Installing on your phone</h3>
+    <ul>
+      <li><b>Android:</b> open this page in Chrome, tap the <b>&#8942;</b> menu and choose <b>Add to Home screen</b>. If Chrome offers <b>Install</b>, pick that. <b>iPhone:</b> in Safari, tap Share, then <b>Add to Home Screen</b>.</li>
+      <li>From then on, open Present from its icon. It starts without the browser's address bar, and it works with no signal, which matters if you switch on Airplane mode for the talk.</li>
+      <li>The ticks at the bottom of this page show what will work on this phone: recording, keeping the screen on, full screen and offline use. Recording only works when the page comes from an <b>https</b> address.</li>
+      <li>Your notes and recordings belong to this address in this browser. Keep using the same browser, or they will seem to have vanished.</li>
+    </ul>
     <h3>Getting ready</h3>
     <ul>
       <li>Add your notes and a target duration below, then press <b>Present</b>. The phone goes full screen; allow the microphone the first time it asks.</li>
@@ -246,7 +255,7 @@ audio{width:100%;margin:6px 0 12px}
     <ul>
       <li>If the page reloads or closes mid-talk, open it again and press <b>Resume talk</b>. You return to the same step and the clock has kept counting. The offer lasts 6 hours.</li>
       <li>The recording is stored every second as you speak. After a resume it carries on, and the parts are joined into one file when you finish. Whatever was said while the page was closed is not in the audio.</li>
-      <li>After you press <b>Done</b>, the <b>Last talk</b> card at the bottom of this page reopens the results and the recording. Recordings also stay listed under <b>Recordings kept on this device</b> until you delete them.</li>
+      <li>Every finished talk is listed under <b>Recordings kept on this device</b> at the bottom of this page. <b>View</b> reopens its results: total time, time per section and the recording, with <b>Save to device</b>. <b>Delete this talk</b> is at the bottom of that results page.</li>
       <li>Notes, settings, progress and recordings are kept in this browser's storage for this site, on this phone only. Clearing the browser's site data removes them.</li>
     </ul>
     <h3>Before a real talk</h3>
@@ -314,10 +323,6 @@ Plain lines work too</pre>
     <div id="recs"></div>
   </section>
 
-  <section class="card" id="lastCard" hidden>
-    <div class="recitem"><div class="meta"><b>Last talk</b><span class="muted" id="lastTxt"></span></div><button class="btn" id="bLast">View results</button></div>
-  </section>
-
   <div class="checks" id="checks"></div>
 
   <footer class="legal">
@@ -365,8 +370,9 @@ Plain lines work too</pre>
 
 <!-- ======================= SUMMARY ======================= -->
 <div id="summary" class="screen"><div class="page">
-  <header class="top"><h1>Talk finished</h1></header>
-  <section class="card">
+  <header class="top"><h1 id="sumTitle">Talk finished</h1><span class="tag" id="sumWhen"></span></header>
+  <section class="card" id="sumNoStats" hidden><span class="muted">This talk was not finished, so it has no timing results.</span></section>
+  <section class="card" id="sumTotalCard">
     <div class="card-h"><h2>Total time</h2><span class="muted" id="sumTarget"></span></div>
     <div class="bigstat" id="sumTotal"></div>
     <div class="delta" id="sumDelta"></div>
@@ -377,10 +383,11 @@ Plain lines work too</pre>
     <div class="row wrap" id="sumRecBtns"><button class="btn primary" id="bSave">Save to device</button><button class="btn" id="bShare" hidden>Share&hellip;</button></div>
     <p class="muted" id="sumRecMsg" style="margin:10px 0 0"></p>
   </section>
-  <section class="card">
+  <section class="card" id="sumSecCard">
     <div class="card-h"><h2>By section</h2></div>
     <table id="sumTable"></table>
   </section>
+  <div class="delrow"><button class="btn ghost danger" id="bDelTalk">Delete this talk</button></div>
 </div>
 <div class="cta"><button class="btn primary big" id="bDone">Done</button></div>
 </div>
@@ -537,6 +544,12 @@ const WebM={
   }
 };
 const talkOf=s=>s.talk??s.id;
+/* Timing results of finished talks, newest last. */
+const Talks={
+  all(){return store.get('talks',[])},
+  put(sum){store.set('talks',[...this.all().filter(t=>t.talk!==sum.talk),sum])},
+  del(talk){store.set('talks',this.all().filter(t=>t.talk!==talk))}
+};
 /* All stored audio for one talk: one file if it was a single take or the parts could be joined, else the parts. */
 async function talkFiles(talk){
   const parts=(await DB.sessions()).filter(s=>talkOf(s)===talk&&s.bytes>0).sort((a,b)=>a.id-b.id),files=[];
@@ -681,26 +694,28 @@ el.recOn.onchange=()=>store.set('rec',el.recOn.checked);
 async function refreshRecs(){
   const all=(await DB.sessions()).filter(s=>!(Rec.rec&&Rec.session?.id===s.id));
   all.filter(s=>!s.bytes).forEach(s=>DB.del(s.id));
-  const groups=new Map();
-  for(const s of all.filter(s=>s.bytes>0).sort((a,b)=>a.id-b.id)){const k=talkOf(s);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)}
-  const list=[...groups].sort((a,b)=>b[1][0].startedAt-a[1][0].startedAt);
+  const items=new Map();                                   // one entry per talk: its results, its audio, or both
+  for(const sum of Talks.all())items.set(sum.talk,{talk:sum.talk,at:sum.at,sum,parts:[]});
+  for(const s of all.filter(s=>s.bytes>0).sort((a,b)=>a.id-b.id)){
+    const k=talkOf(s);if(!items.has(k))items.set(k,{talk:k,at:s.startedAt,sum:null,parts:[]});items.get(k).parts.push(s)}
+  const list=[...items.values()].sort((a,b)=>b.at-a.at);
   $('#recsCard').hidden=!list.length;const box=$('#recs');box.innerHTML='';
-  for(const [talk,parts] of list){
+  for(const it of list){
     const row=document.createElement('div');row.className='recitem';
-    const bytes=parts.reduce((a,s)=>a+s.bytes,0);
-    row.innerHTML=`<div class="meta"><b>${whenTxt(parts[0].startedAt)}</b><span class="muted">${sizeTxt(bytes)} &middot; ${extFor(parts[0].mime)}${parts.length>1?` &middot; ${parts.length} parts, joined on save`:''}</span></div><button class="btn">Save</button><button class="btn ghost">Delete</button>`;
-    const [bs,bd]=row.querySelectorAll('button');
-    bs.onclick=async()=>{bs.disabled=true;const r=await talkFiles(talk);bs.disabled=false;
-      if(!r.files.length)return flash(bs,'Missing');r.files.forEach((f,i)=>setTimeout(()=>saveBlob(f.blob,f.name),i*700))};
-    bd.onclick=()=>twoTap(bd,'Sure?',async()=>{for(const s of parts)await DB.del(s.id);refreshRecs()});
+    const bytes=it.parts.reduce((a,s)=>a+s.bytes,0);
+    const info=[it.sum?`${fmt(it.sum.total)} of ${fmt(it.sum.T)}`:'not finished',it.parts.length?`${sizeTxt(bytes)} ${extFor(it.parts[0].mime)}`:'no audio'];
+    row.innerHTML=`<div class="meta"><b>${whenTxt(it.at)}</b><span class="muted">${info.join(' &middot; ')}</span></div><button class="btn">View</button>`;
+    row.querySelector('button').onclick=()=>{
+      const sum=it.sum?{...it.sum,rec:it.sum.rec||it.parts.length>0}:{talk:it.talk,at:it.at,rec:true,noStats:true};
+      showSummary(sum,false);loadSummaryRec(sum,null)};
     box.appendChild(row);
   }
 }
 const whenTxt=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function refreshLast(){
-  const l=store.get('last',null);$('#lastCard').hidden=!l;if(!l)return;
-  $('#lastTxt').textContent=`${whenTxt(l.at)} \u00B7 ${fmt(l.total)} of ${fmt(l.T)}`;
-  $('#bLast').onclick=()=>{showSummary(l);loadSummaryRec(l,null)};
+async function deleteTalk(talk){
+  for(const s of (await DB.sessions()).filter(s=>talkOf(s)===talk))await DB.del(s.id);
+  Talks.del(talk);
+  if(store.get('live',null)?.talk===talk){store.del('live');$('#resumeCard').hidden=true}
 }
 function refreshChecks(offline){
   const c=[];const why=Rec.why();
@@ -824,11 +839,18 @@ async function finishTalk(){
   if(p.lead)rows.push([p.lead.text,p.lead.own,spent[p.lead.idx]]);
   p.sections.forEach(s=>rows.push([s.text,span(p,s),sumOf(s.idx,s.end)]));
   const sum={talk:S.talk,at:Date.now(),total:S.acc,T:p.T,rows,rec:Rec.state!=='off'};
-  leavePresent();store.del('live');store.set('last',sum);
-  showSummary(sum);
+  leavePresent();store.del('live');Talks.put(sum);
+  showSummary(sum,true);
   loadSummaryRec(sum,await Rec.stop());
 }
-function showSummary(sum){
+function showSummary(sum,fresh){
+  $('#sumTitle').textContent=fresh?'Talk finished':'Talk results';$('#sumWhen').textContent=whenTxt(sum.at);
+  const none=!!sum.noStats;$('#sumNoStats').hidden=!none;$('#sumTotalCard').hidden=$('#sumSecCard').hidden=none;
+  const del=$('#bDelTalk');delete del.dataset.armed;del.textContent='Delete this talk';del.disabled=!!sum.rec;   // enabled once the audio has settled
+  del.onclick=()=>twoTap(del,'Tap again to delete',async()=>{del.disabled=true;recLoad++;await deleteTalk(sum.talk);
+    const au=$('#sumAudio');if(au.src){URL.revokeObjectURL(au.src);au.removeAttribute('src');au.load()}
+    screen('home');refreshRecs()});
+  if(none)sum={...sum,total:0,T:0,rows:[]};
   $('#sumTotal').textContent=fmt(sum.total);$('#sumTarget').textContent='target '+fmt(sum.T);
   const d=sum.total-sum.T,dl=$('#sumDelta');
   dl.textContent=Math.abs(d)<5?'Right on target':d>0?fmt(d)+' over target':fmt(-d)+' under target';
@@ -846,6 +868,7 @@ async function loadSummaryRec(sum,mem){
   if(!sum.rec)return;
   const mine=++recLoad;let r=await talkFiles(sum.talk);
   if(mine!==recLoad)return;
+  $('#bDelTalk').disabled=false;
   if(!r.files.length&&mem)r={files:[{blob:mem.blob,name:fileName(mem.session),mime:mem.session.mime}],joined:0};
   const msg=$('#sumRecMsg'),fs=r.files;
   if(!fs.length){msg.textContent='This recording is no longer stored in this browser.';return}
@@ -858,7 +881,7 @@ async function loadSummaryRec(sum,mem){
   $('#sumRecBtns').hidden=false;
   msg.textContent=(r.joined?`Joined from ${r.joined} parts, because the talk was resumed. Anything said while the page was closed is missing. `
     :one?'':'The talk was resumed and the parts could not be joined, so they save as separate files. ')
-    +'A copy stays in this browser until you delete it from the start screen.';
+    +'A copy stays in this browser until you delete this talk.';
 }
 function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}clearInterval(tickT);clearInterval(meterT);$('#sheet').classList.remove('on');try{wake?.release()}catch{}wake=null;exitFull()}
 
@@ -876,7 +899,7 @@ $('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);layout(false)};
 $('#mBigger').onclick=()=>{setFs(+el.fs.value+2);layout(false)};
 $('#mFull').onclick=()=>{if(isFull()){S.wantFull=false;exitFull()}else{S.wantFull=true;goFull()}};
 $('#mFinish').onclick=function(){S.started?twoTap(this,'Tap again to finish',finishTalk):finishTalk()};
-$('#bDone').onclick=()=>{screen('home');refreshRecs();refreshLast()};
+$('#bDone').onclick=()=>{recLoad++;screen('home');refreshRecs()};
 document.addEventListener('keydown',e=>{
   if(!S.on||sheet.classList.contains('on')){if(S.on&&e.key==='Escape')sheet.classList.remove('on');return}
   if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}
@@ -894,7 +917,8 @@ el.notes.value=store.get('notes','');
 el.mins.value=store.get('mins',20);
 el.recOn.checked=store.get('rec',true);
 setFs(store.get('fs',32));
-refreshChecks(null);refreshPlan();refreshRecs();refreshLast();
+{const old=store.get('last',null);if(old){Talks.put(old);store.del('last')}}      // results saved by an earlier version
+refreshChecks(null);refreshPlan();refreshRecs();
 const live=store.get('live',null);
 if(live&&el.notes.value.trim()&&Date.now()-live.at<6*3600e3){
   const t=live.acc+(live.running?(Date.now()-live.resumeAt)/1000:0);
@@ -906,7 +930,7 @@ if(live&&el.notes.value.trim()&&Date.now()-live.at<6*3600e3){
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>refreshChecks(true)).catch(()=>refreshChecks(false));
 }
-window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles};
+window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles,Talks};
 })();
 </script>
 </body>
