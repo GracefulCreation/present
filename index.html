@@ -160,18 +160,15 @@ audio{width:100%;margin:6px 0 12px}
 #stage::after{bottom:0;background:linear-gradient(to top,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
 #scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
-.n{--a:0;--o:.71;position:relative;padding:calc((.3 + .12*var(--a))*1em) 18px calc((.3 + .12*var(--a))*1em) calc(20px + var(--d)*15px);
-  font-size:calc(var(--fs)*(.6 + .4*var(--a)));line-height:calc(1.22 - .06*var(--a));opacity:calc(var(--o) + (1 - var(--o))*var(--a));
-  overflow-wrap:anywhere;transition:color .25s}
-.n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:.42em;bottom:.42em;width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
+.n{--a:0;--o:.71;--s:calc(.6 + .4*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
+  font-size:var(--fs);opacity:calc(var(--o) + (1 - var(--o))*var(--a));transition:color .25s}
+.n .t{line-height:1.16;padding:.42em 0;overflow-wrap:anywhere;transform:scale(var(--s));transform-origin:0 0;-webkit-text-stroke:calc(var(--a)*.02em) currentColor}
+.n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:calc(.42em*var(--s));bottom:calc(.42em*var(--s));width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
 .n.h{font-weight:750}
 .n.done{--o:.2}
 .n.kid{--o:.86}
 .n.path{--o:.95;color:var(--accent)}
-.n.cur{font-weight:680}
-.measure .n{--a:1;font-weight:680}
 .n strong{color:#ffe08a;font-weight:inherit}
-.n.cur strong{font-weight:800}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
 #ready,#paused{position:absolute;left:16px;right:16px;bottom:22px;padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
   box-shadow:0 10px 40px #000a}
@@ -753,7 +750,7 @@ async function enterPresent(live){
   Rec.talk=S.talk=live?.talk||Date.now();
   Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:plan.nodes.map(()=>0)});
   P.scroll.innerHTML='';
-  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML=inline(n.text);P.scroll.appendChild(d);return d});
+  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML='<div class="t">'+inline(n.text)+'</div>';P.scroll.appendChild(d);return d});
   $('#trTicks').innerHTML=plan.sections.slice(plan.lead?0:1).map(s=>`<i style="left:${(plan.start[s.idx]/plan.T*100).toFixed(3)}%"></i>`).join('');
   screen('present');history.pushState({present:1},'');relayout(0);
   let micMsg='Recording is off.';
@@ -797,16 +794,17 @@ function go(d){
 
 /* The outline scrolls like a page. V.q is the scroll position in pixels, counted as if every step were shown at
    full size, so step i starts at V.P[i]. The step at the focus line is drawn large; over the last stretch of its
-   travel it shrinks while the next one grows. Positions are set with a transform, so resizing never makes it jump. */
+   travel it shrinks while the next one grows. Every step's text is laid out once at full size and only scaled,
+   so its line breaks never change, and each step's height is its full height times its scale. */
+const SMALL=.6;
 const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100};
 const clampQ=q=>Math.max(0,Math.min(V.max,q));
 function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
 function measure(){
   const n=S.els.length;
   for(const k of [V.i,V.i+1])S.els[k]?.style.removeProperty('--a');
-  P.scroll.classList.add('measure');
-  V.H=S.els.map(e=>e.getBoundingClientRect().height);     // every step's height at full size
-  P.scroll.classList.remove('measure');
+  V.H=S.els.map(e=>e.firstChild.offsetHeight);            // every step's height at full size (scaling does not change it)
+  S.els.forEach((e,i)=>e.style.setProperty('--h',V.H[i]));
   V.P=[0];for(const h of V.H)V.P.push(V.P[V.P.length-1]+h);
   const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.17);V.room=sh-V.anchor-20;
   V.zmax=(+el.fs.value||32)*3.2;
@@ -818,9 +816,10 @@ function render(){
   const n=S.els.length,q=V.q=clampQ(V.q),i=indexAt(q),r=V.P[i+1]-q;        // r: how far the next step's top is below the focus line
   let t=i<n-1?Math.max(0,Math.min(1,1-r/Math.min(V.zmax,V.H[i]))):0;t=t*t*(3-2*t);
   if(V.i!==i){for(const k of [V.i,V.i+1])if(k!==i&&k!==i+1)S.els[k]?.style.removeProperty('--a');V.i=i}
-  S.els[i].style.setProperty('--a',(1-t).toFixed(3));S.els[i+1]?.style.setProperty('--a',t.toFixed(3));
+  const a=+(1-t).toFixed(3);
+  S.els[i].style.setProperty('--a',a);S.els[i+1]?.style.setProperty('--a',+(1-a).toFixed(3));
   const idx=t<.5?i:i+1;if(idx!==S.idx)setIdx(idx);
-  const y=S.els[i].getBoundingClientRect().bottom-P.scroll.getBoundingClientRect().top-V.anchor-r;
+  const y=SMALL*V.P[i]+V.H[i]*(SMALL+(1-SMALL)*a)-V.anchor-r;       // steps above are all small; this one is at scale a
   P.scroll.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;
 }
 function animateTo(q,tau){V.target=clampQ(q);V.tau=tau;if(!V.raf){V.last=performance.now();V.raf=requestAnimationFrame(glide)}}
