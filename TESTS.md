@@ -47,14 +47,15 @@ There are two kinds of check:
 | Check | Expected |
 | --- | --- |
 | Tap the lower two-thirds | Next step moves to the focus line and grows; short vibration on a phone |
-| Tap the top third, including on the timer bar | Previous step; double vibration |
+| Tap the top third, from the section title down | Previous step; double vibration |
+| Tap the top bar (times, pace label, progress bar) away from its two buttons | Nothing happens, before starting, during the talk and while paused |
 | Tap right at the bottom edge of the screen | Next step; the notes run to the bottom of the screen and there is no bottom bar |
 | Drag slowly less than half a step and let go | Springs back to the same step |
 | Drag more than half a step and let go | Settles on the next step |
 | Flick up, then down | Travels several steps and settles with exactly one step in focus |
 | Drag, hold still for a moment, then lift | Stops where it is (settles to the nearest step); it does not fly on |
 | Watch the text while dragging slowly | Steps only grow and shrink. **No line changes its line breaks**, and nothing below jumps a line |
-| Look at the steps below the one in focus | Smaller and slightly dimmed but easy to read; steps already done are much fainter |
+| Look at the steps below the one in focus | Smaller and slightly dimmed but easy to read, at the same brightness right to the bottom edge of the screen; steps already done are much fainter |
 | A note longer than the screen: tap | Moves down one screenful at a time, and only moves on once its end is showing |
 | A note longer than the screen: drag slowly and stop | Stays where you left it, without springing back |
 | Go back onto a long note from the step after it | Lands at its top |
@@ -79,7 +80,7 @@ There are two kinds of check:
 | **Save to device** **(phone only)** | A `.webm` file appears in Downloads and plays in another app |
 | **Share…** **(phone only)** | Android's share sheet opens with the audio file |
 | Before starting | The pause button (top left, second button) is greyed out |
-| Press the pause button, wait, press it again | It turns lilac with a play arrow while paused; the clock holds, **REC PAUSED** shows, and the "Paused — tap to resume" card appears. Pressing again restarts both; the pause is not in the audio |
+| Press the pause button, wait, press it again | It turns lilac with a play arrow while paused; the clock holds, the recording badge beside the progress bar reads **PAUSED**, and the "Paused — tap to resume" card appears. Pressing again restarts both; the pause is not in the audio |
 | Pause, then tap anywhere on the notes | Resumes without moving to another step |
 | **Pause** from the menu | Same as the pause button |
 | Take a phone call or let another app use the microphone **(phone only)** | **MIC MUTED** shows while the microphone is taken, and **REC** returns afterwards |

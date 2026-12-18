@@ -148,15 +148,15 @@ audio{width:100%;margin:6px 0 12px}
 @media (max-width:399px){#pill::before{display:none}}
 #pill[data-s=ok]{--c:var(--ok)} #pill[data-s=ahead]{--c:var(--ahead)} #pill[data-s=behind]{--c:var(--behind)} #pill[data-s=late]{--c:var(--late)}
 #pill[data-s=ok],#pill[data-s=ahead],#pill[data-s=behind],#pill[data-s=late]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
-#sub{display:flex;align-items:center;gap:10px;min-height:37px;padding:0 calc(14px + var(--sar)) 0 calc(18px + var(--sal));background:#000}
-#rec{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.bar-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+#rec{flex:none;min-width:76px;height:14px;line-height:1;display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
 #rec .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 #rec .lvl{width:30px;height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
 #rec .lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .09s linear}
 #rec[data-s=rec]{color:var(--rec)} #rec[data-s=rec] .dot{background:var(--rec);animation:pulse 1.6s infinite}
-#rec[data-s=error]{color:var(--late)} #rec[data-s=error] .dot{background:var(--late)} #rec[data-s=error] .lvl{display:none}
+#rec[data-s=error]{color:var(--late)} #rec[data-s=error] .dot{background:var(--late)} #rec[data-s=error] .lvl,#rec[data-s=paused] .lvl{display:none}
 @keyframes pulse{50%{opacity:.35}}
-#track{position:relative;height:14px;margin-top:12px;border-radius:7px;background:var(--surface2)}
+#track{position:relative;flex:1;min-width:0;height:14px;border-radius:7px;background:var(--surface2)}
 #track>div{position:absolute;top:0;bottom:0}
 #trFill{left:0;background:#7d8798;border-radius:7px 0 0 7px}
 #trCur{background:#fff;min-width:3px}
@@ -165,12 +165,10 @@ audio{width:100%;margin:6px 0 12px}
 #trTicks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
 #needle{width:3px;margin-left:-1.5px;top:-5px!important;bottom:-5px!important;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--bg);transition:left .25s linear}
 #needle::before{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
-#crumb{flex:1;min-width:0;padding:9px 0 7px;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+#crumb{min-height:37px;padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));background:#000;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:13%;z-index:1;pointer-events:none}
-#stage::before{top:0;background:linear-gradient(to bottom,#000,transparent)}
-#stage::after{bottom:0;background:linear-gradient(to top,#000,transparent)}
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:13%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
 #scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
 .n{--a:0;--o:.71;--s:calc(.6 + .4*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
@@ -202,8 +200,8 @@ audio{width:100%;margin:6px 0 12px}
 #mCount{grid-column:1/-1;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 2px 0}
 @media (max-height:480px){
   #hud{padding-top:calc(6px + var(--sat));padding-bottom:7px}
-  #tElapsed{font-size:22px} .hb{height:30px} #track{margin-top:8px;height:10px}
-  #sub{min-height:0} #crumb{padding-top:5px;padding-bottom:3px}
+  #tElapsed{font-size:22px} .hb{height:30px} .bar-row{margin-top:8px} #track{height:10px}
+  #crumb{min-height:0;padding-top:5px;padding-bottom:3px}
   #sheet .btn{min-height:46px}
 }
 </style>
@@ -238,7 +236,7 @@ audio{width:100%;margin:6px 0 12px}
     </ul>
     <h3>Moving through the talk</h3>
     <ul>
-      <li><b>Tap the lower two-thirds of the screen</b> to go to the next step. <b>Tap the top third</b> to go back to the previous one.</li>
+      <li><b>Tap the lower two-thirds of the screen</b> to go to the next step. <b>Tap the top third</b>, from the section title down, to go back to the previous one. The bar above the section title ignores taps, apart from its two buttons.</li>
       <li><b>Or scroll.</b> Drag or flick up and down, as on any page, to move through several steps at once. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus.</li>
       <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; the lines below are what is coming next, slightly smaller and dimmer; faint lines above are done.</li>
       <li>If a note is too long for the screen, each tap moves down to the next screenful of that note, and only moves on once its end is showing. You can also drag it and stop anywhere inside it; it will not spring back.</li>
@@ -253,7 +251,7 @@ audio{width:100%;margin:6px 0 12px}
       <li><span class="sw" style="background:var(--behind)"></span><b>Behind</b>: the needle has passed the block. The gap turns <span style="color:var(--late)">red</span> once you are more than a minute (or 10% of the talk) behind.</li>
       <li>The label gives the size of the gap: &ldquo;0:44 behind&rdquo; means you would finish 44 seconds late at the planned pace.</li>
       <li>The large time at the top is time elapsed, and the time in brackets beside it is time left. Once you pass the target it turns red and shows how far over you are, such as (+1:30).</li>
-      <li>Under the bar on the right, a red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
+      <li>At the right-hand end of the bar, a red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
     </ul>
     <h3>Pause and the menu</h3>
     <ul>
@@ -356,9 +354,12 @@ Plain lines work too</pre>
         <div class="clock"><span id="tElapsed">0:00</span><span id="tLeft"></span></div>
         <div id="pill" data-s="ready">Ready</div>
       </div>
-      <div id="track"><div id="trFill"></div><div id="trGap"></div><div id="trCur"></div><div id="trTicks"></div><div id="needle"></div></div>
+      <div class="bar-row">
+        <div id="track"><div id="trFill"></div><div id="trGap"></div><div id="trCur"></div><div id="trTicks"></div><div id="needle"></div></div>
+        <div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div>
+      </div>
     </header>
-    <div id="sub"><div id="crumb"></div><div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div></div>
+    <div id="crumb"></div>
     <main id="stage">
       <div id="scroll"></div>
       <div id="ready" hidden><span class="dnd">Have you enabled Do Not Disturb or Airplane mode?</span><b>Tap anywhere to start</b><span id="readyTxt"></span></div>
@@ -884,7 +885,7 @@ function tick(){
   else if(t>e){P.gap.className=st==='late'?'late':'behind';P.gap.style.left=pc(e);P.gap.style.width=pc(Math.min(t,T)-e)}
   else{P.gap.className='';P.gap.style.width='0'}
   const rs=Rec.muted&&Rec.state==='rec'?'error':Rec.state;P.rec.dataset.s=rs;
-  $('#recTxt').textContent=Rec.muted&&rs==='error'?'MIC MUTED':rs==='rec'?'REC':rs==='paused'?'REC PAUSED':rs==='error'?'REC FAILED':'MIC';
+  $('#recTxt').textContent=Rec.muted&&rs==='error'?'MIC MUTED':rs==='rec'?'REC':rs==='paused'?'PAUSED':rs==='error'?'REC FAILED':'MIC';
 }
 async function finishTalk(){
   if(!S.started){leavePresent();Rec.release();screen('home');refreshRecs();return}
@@ -942,7 +943,7 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
 /* ---- present input ---- */
 {const tap=$('#tap');let g=null,wheelT=0;
   tap.addEventListener('pointerdown',e=>{
-    if(e.button||g||e.target.closest('button'))return;                 // the two buttons in the top bar handle themselves
+    if(e.button||g||e.target.closest('#hud'))return;                   // the top bar is not a tap area: only its two buttons do anything
     g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]]};
     if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
     try{tap.setPointerCapture(e.pointerId)}catch{}
