@@ -128,6 +128,7 @@ There are two kinds of check:
 | --- | --- |
 | **Focus text A−** and **A+** from the menu | Only the step in focus changes size; the same step stays in focus at the focus line |
 | **Other text A−** and **A+** from the menu | Every step except the one in focus changes size; line breaks do not change; it stops at the focus text's size |
+| **Upcoming** − and + buttons in the menu, and the **Upcoming text brightness** slider on the start page | Steps still to come get dimmer or brighter, from 30% to 100%; the step in focus and the faint steps already done do not change; the setting survives a reload |
 | Make the focus text smaller than the other text | The other text shrinks with it, so it is never the larger of the two |
 | Hold the phone sideways before pressing **Present** | Landscape layout; the step in focus is still readable |
 | Turn the phone during a talk **(phone only)** | The screen does not rotate |

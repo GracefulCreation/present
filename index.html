@@ -18,7 +18,7 @@
   --bg:#0b0d11; --surface:#141820; --surface2:#1c222c; --line:#2a3240;
   --text:#f3f5f9; --muted:#8d97a8; --accent:#b9a8ff;
   --ok:#4ade80; --ahead:#4cc9f0; --behind:#fbbf24; --late:#ff6b5e; --rec:#ff4d4d;
-  --fs:32px;--k:.6;
+  --fs:32px;--k:.6;--up:.7;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
@@ -98,7 +98,7 @@ details.help code{background:var(--bg);border-radius:5px;padding:1px 5px;color:v
 .switch input:disabled+i{opacity:.4}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 #sample{margin-top:6px;padding:10px 12px;border-radius:12px;background:#000;line-height:1.25;overflow:hidden;white-space:nowrap}
-#sample div{overflow:hidden;text-overflow:ellipsis} #sample2{opacity:.71;margin-top:.3em}
+#sample div{overflow:hidden;text-overflow:ellipsis} #sample2{opacity:var(--up);margin-top:.3em}
 .recitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .recitem:first-of-type{border-top:0}
 .recitem .meta{flex:1;min-width:0}
@@ -177,13 +177,13 @@ audio{width:100%;margin:6px 0 12px}
 #stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
 #scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
-.n{--a:0;--o:.71;--s:calc(var(--k) + (1 - var(--k))*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
+.n{--a:0;--o:var(--up);--s:calc(var(--k) + (1 - var(--k))*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
   font-size:var(--fs);opacity:calc(var(--o) + (1 - var(--o))*var(--a));transition:color .25s}
 .n .t{line-height:1.16;padding:.42em 0;overflow-wrap:anywhere;transform:scale(var(--s));transform-origin:0 0;-webkit-text-stroke:calc(var(--a)*.02em) currentColor}
 .n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:calc(.42em*var(--s));bottom:calc(.42em*var(--s));width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
 .n.h{font-weight:750}
 .n.done{--o:.2}
-.n.kid{--o:.86}
+.n.kid{--o:calc((var(--up) + 1)/2)}
 .n.path{--o:.95;color:var(--accent)}
 .n strong{color:#ffe08a;font-weight:inherit}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
@@ -268,7 +268,7 @@ audio{width:100%;margin:6px 0 12px}
       <li>The two small buttons at the top left are the menu <b>&#9776;</b> and <b>pause</b>.</li>
       <li><b>Pause</b> (two bars) stops the timer and the recording together, which is handy the moment you finish speaking. The button turns into a play arrow; press it, or tap anywhere on the screen, to carry on.</li>
       <li>The menu slides in from the left. The phone's back gesture opens it too. Tap outside it to close it.</li>
-            <li><b>Focus text A&minus; / A+</b> changes the size of the step you are on. <b>Other text A&minus; / A+</b> changes every other step; it cannot be larger than the focus text. Both are also sliders under Options on this page.</li>
+            <li><b>Focus text A&minus; / A+</b> changes the size of the step you are on. <b>Other text A&minus; / A+</b> changes every other step; it cannot be larger than the focus text. <b>Upcoming</b> makes the steps still to come dimmer or brighter; steps already done stay faint. All three are also sliders under Options on this page.</li>
       <li><b>Toggle full screen</b> turns full screen off or on.</li>
       <li><b>Finish talk</b> (tap twice) stops the recording and shows your total time, planned against actual time per section, and a <b>Save to device</b> button that puts the audio in Downloads.</li>
     </ul>
@@ -344,6 +344,8 @@ Plain lines work too</pre>
       <input type="range" id="fs" min="20" max="64" step="2" aria-label="Focus text size">
       <span>Other text size <span class="muted" id="fs2Val"></span></span>
       <input type="range" id="fs2" min="12" max="48" step="1" aria-label="Other text size">
+      <span>Upcoming text brightness <span class="muted" id="upVal"></span></span>
+      <input type="range" id="up" min="30" max="100" step="5" aria-label="Upcoming text brightness">
       <div id="sample"><div id="sample1">In focus</div><div id="sample2">Coming up next</div></div>
     </div>
   </section>
@@ -392,6 +394,7 @@ Plain lines work too</pre>
     <button class="btn full" id="mPause">Pause</button>
     <div class="szrow"><span>Focus text<small id="mFsVal"></small></span><button class="btn" id="mSmaller" aria-label="Focus text smaller">A&minus;</button><button class="btn" id="mBigger" aria-label="Focus text larger">A+</button></div>
     <div class="szrow"><span>Other text<small id="mFs2Val"></small></span><button class="btn" id="mSmaller2" aria-label="Other text smaller">A&minus;</button><button class="btn" id="mBigger2" aria-label="Other text larger">A+</button></div>
+    <div class="szrow"><span>Upcoming<small id="mUpVal"></small></span><button class="btn" id="mDimmer" aria-label="Upcoming text dimmer">&minus;</button><button class="btn" id="mBrighter" aria-label="Upcoming text brighter">+</button></div>
     <button class="btn full" id="mFull">Toggle full screen</button>
     <button class="btn danger" id="mFinish">Finish talk</button>
     <button class="btn primary" id="mClose">Back to talk</button>
@@ -686,7 +689,7 @@ const EXAMPLE=`# Why sleep matters
 - Recap the three ideas
 - One thing to try tonight
 - Thank you, questions`;
-const el={notes:$('#notes'),mins:$('#mins'),under:$('#under'),over:$('#over'),fs:$('#fs'),fs2:$('#fs2'),recOn:$('#recOn')};
+const el={notes:$('#notes'),mins:$('#mins'),under:$('#under'),over:$('#over'),fs:$('#fs'),fs2:$('#fs2'),up:$('#up'),recOn:$('#recOn')};
 let plan=null;
 const targetSec=()=>Math.max(60,Math.round((parseFloat(el.mins.value)||20)*60));
 const underSec=()=>Math.min(targetSec(),Math.max(0,Math.round((parseFloat(el.under.value)||0)*60)));
@@ -698,6 +701,9 @@ function showSizes(){
   $('#fsVal').textContent=f+' px';$('#fs2Val').textContent=o+' px';$('#mFsVal').textContent=f;$('#mFs2Val').textContent=o;
   $('#sample1').style.fontSize=f+'px';$('#sample2').style.fontSize=o+'px';store.set('fs',f);store.set('fs2',o);
 }
+/* How bright the steps still to come are, as a percentage of the step in focus. Steps already done stay faint. */
+function setUp(v){v=Math.max(30,Math.min(100,Math.round(v/5)*5))||70;el.up.value=v;document.documentElement.style.setProperty('--up',v/100);
+  $('#upVal').textContent=v+'%';$('#mUpVal').textContent=v+'%';store.set('up',v)}
 function setFs(px){el.fs.value=Math.max(20,Math.min(64,px));showSizes()}
 function setFs2(px){el.fs2.value=Math.max(12,Math.min(48,+el.fs.value,px));showSizes()}
 function refreshPlan(){
@@ -742,7 +748,7 @@ for(const [k,a,b] of [['under','#uMinus','#uPlus'],['over','#oMinus','#oPlus']])
 }
 $('#minChips').innerHTML=[5,10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m}</button>`).join('');
 $('#minChips').onclick=e=>{const m=e.target.dataset.m;if(m)setMins(+m)};
-el.fs.oninput=()=>setFs(+el.fs.value);el.fs2.oninput=()=>setFs2(+el.fs2.value);
+el.fs.oninput=()=>setFs(+el.fs.value);el.fs2.oninput=()=>setFs2(+el.fs2.value);el.up.oninput=()=>setUp(+el.up.value);
 el.recOn.onchange=()=>store.set('rec',el.recOn.checked);
 
 async function refreshRecs(){
@@ -1031,6 +1037,7 @@ $('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);relayout(S.idx)};
 $('#mBigger').onclick=()=>{setFs(+el.fs.value+2);relayout(S.idx)};
 $('#mSmaller2').onclick=()=>{setFs2(+el.fs2.value-2);relayout(S.idx)};
 $('#mBigger2').onclick=()=>{setFs2(+el.fs2.value+2);relayout(S.idx)};
+$('#mDimmer').onclick=()=>setUp(+el.up.value-10);$('#mBrighter').onclick=()=>setUp(+el.up.value+10);
 $('#mFull').onclick=()=>{if(isFull()){S.wantFull=false;exitFull()}else{S.wantFull=true;goFull()}};
 $('#mFinish').onclick=function(){S.started?twoTap(this,'Tap again to finish',finishTalk):finishTalk()};
 $('#bDone').onclick=()=>{recLoad++;screen('home');refreshRecs()};
@@ -1050,7 +1057,7 @@ $('#bPresent').onclick=()=>enterPresent(null);
 el.notes.value=store.get('notes','');
 el.mins.value=store.get('mins',20);el.under.value=store.get('under',2);el.over.value=store.get('over',2);
 el.recOn.checked=store.get('rec',true);
-{const f=store.get('fs',32);el.fs.value=f;el.fs2.value=store.get('fs2',Math.round(f*.6));setFs(+el.fs.value)}
+{const f=store.get('fs',32);el.fs.value=f;el.fs2.value=store.get('fs2',Math.round(f*.6));setFs(+el.fs.value);setUp(store.get('up',70))}
 {const old=store.get('last',null);if(old){Talks.put(old);store.del('last')}}      // results saved by an earlier version
 refreshChecks(null);refreshPlan();refreshRecs();
 const live=store.get('live',null);
