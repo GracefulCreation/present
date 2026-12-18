@@ -125,18 +125,31 @@ audio{width:100%;margin:6px 0 12px}
 /* ---------- present ---------- */
 #present{position:fixed;inset:0;flex-direction:column;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #tap{flex:1;min-height:0;display:flex;flex-direction:column;cursor:pointer}
-#hud{padding:calc(10px + var(--sat)) calc(16px + var(--sar)) 10px calc(16px + var(--sal));background:var(--bg);border-bottom:1px solid var(--line)}
-.hud-row{display:flex;align-items:center;gap:10px}
-#tElapsed{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;min-width:2.6em}
-#tElapsed.over{color:var(--late)}
-#pill{margin:0 auto;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-weight:750;font-size:16px;
+#hud{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 10px calc(10px + var(--sal));background:var(--bg);border-bottom:1px solid var(--line)}
+.hud-row{display:flex;align-items:center;gap:4px}
+.hb{flex:none;position:relative;width:40px;height:36px;padding:0;border-radius:11px;background:var(--surface2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.hb::after{content:"";position:absolute;inset:-8px -2px -10px}      /* a touch target larger than the button looks */
+.hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.hb:active{background:var(--line)}
+.hb:disabled{opacity:.4}
+#bPause .i-play{display:none;fill:currentColor;stroke-width:2}
+#bPause.on{background:var(--accent);border-color:var(--accent);color:#15102b}
+#bPause.on .i-pause{display:none} #bPause.on .i-play{display:block}
+/* if the row is too narrow for everything, the time left wraps onto a second line, which is cut off: it is the first thing to go */
+.clock{flex:0 1 auto;min-width:min-content;height:28px;overflow:hidden;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 4px;margin:0 3px 0 5px;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+#tElapsed{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:28px}
+#tElapsed.over,#tLeft.over{color:var(--late)}
+#tLeft{font-size:14px;font-weight:600;color:var(--muted)}
+#pill{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-weight:750;font-size:15px;
   font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--surface2);color:var(--muted);--c:var(--muted)}
 #pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+@media (max-width:399px){#pill::before{display:none}}
 #pill[data-s=ok]{--c:var(--ok)} #pill[data-s=ahead]{--c:var(--ahead)} #pill[data-s=behind]{--c:var(--behind)} #pill[data-s=late]{--c:var(--late)}
 #pill[data-s=ok],#pill[data-s=ahead],#pill[data-s=behind],#pill[data-s=late]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
-.hud-right{text-align:right;line-height:1.15;min-width:4.6em}
-#tLeft{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
-#rec{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+#sub{display:flex;align-items:center;gap:10px;min-height:37px;padding:0 calc(14px + var(--sar)) 0 calc(18px + var(--sal));background:#000}
+#rec{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
 #rec .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 #rec .lvl{width:30px;height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
 #rec .lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .09s linear}
@@ -152,8 +165,8 @@ audio{width:100%;margin:6px 0 12px}
 #trTicks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
 #needle{width:3px;margin-left:-1.5px;top:-5px!important;bottom:-5px!important;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--bg);transition:left .25s linear}
 #needle::before{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
-#crumb{padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:37px;background:#000}
+#crumb{flex:1;min-width:0;padding:9px 0 7px;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:13%;z-index:1;pointer-events:none}
 #stage::before{top:0;background:linear-gradient(to bottom,#000,transparent)}
@@ -170,33 +183,28 @@ audio{width:100%;margin:6px 0 12px}
 .n.path{--o:.95;color:var(--accent)}
 .n strong{color:#ffe08a;font-weight:inherit}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
-#ready,#paused{position:absolute;left:16px;right:16px;bottom:22px;padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
+#ready,#paused{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab));padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
   box-shadow:0 10px 40px #000a}
 #ready b,#paused b{display:block;font-size:22px}
 #ready span{display:block;font-size:14.5px;font-weight:600;opacity:.8;margin-top:2px}
 #ready .dnd{opacity:1;font-weight:750;font-size:15.5px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #15102b40}
-#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+#toast{position:absolute;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);border-radius:999px;
   padding:9px 16px;font-size:15px;font-weight:600;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
-#strip{display:flex;align-items:stretch;gap:10px;padding:10px calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));background:var(--bg);border-top:1px solid var(--line)}
-#strip button{border-radius:16px;background:var(--surface2);border:1px solid var(--line);font-weight:700;min-height:64px}
-#strip button:active{background:var(--line)}
-#bBack{flex:1.5;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
-#bBack svg,#bMenu svg{width:24px;height:24px}
-#count{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.2}
-#count b{font-size:19px;color:var(--text)}
-#bMenu{width:68px;display:flex;align-items:center;justify-content:center}
-#sheet{position:absolute;inset:0;background:#000b;display:none;align-items:flex-end;touch-action:manipulation}
-#sheet.on{display:flex}
-#sheet .panel{width:100%;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;
-  padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheet{position:absolute;inset:0;z-index:3;background:#000b;display:flex;visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s;touch-action:manipulation}
+#sheet.on{visibility:visible;opacity:1;transition:opacity .18s}
+#sheet .panel{width:min(300px,84%);height:100%;overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);border-radius:0 22px 22px 0;
+  padding:calc(14px + var(--sat)) 14px calc(16px + var(--sab)) calc(14px + var(--sal));display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+  transform:translateX(-102%);transition:transform .2s ease-out}
+#sheet.on .panel{transform:none}
 #sheet .btn{min-height:58px;font-size:17px}
 #sheet .full{grid-column:1/-1}
+#mCount{grid-column:1/-1;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 2px 0}
 @media (max-height:480px){
   #hud{padding-top:calc(6px + var(--sat));padding-bottom:7px}
-  #tElapsed{font-size:26px} #track{margin-top:8px;height:10px}
-  #crumb{min-height:0;padding-top:5px;padding-bottom:3px}
-  #strip{padding-top:6px;padding-bottom:calc(6px + var(--sab))} #strip button{min-height:46px}
+  #tElapsed{font-size:22px} .hb{height:30px} #track{margin-top:8px;height:10px}
+  #sub{min-height:0} #crumb{padding-top:5px;padding-bottom:3px}
+  #sheet .btn{min-height:46px}
 }
 </style>
 </head>
@@ -230,7 +238,7 @@ audio{width:100%;margin:6px 0 12px}
     </ul>
     <h3>Moving through the talk</h3>
     <ul>
-      <li><b>Tap the lower two-thirds of the screen</b>, above the bottom strip, to go to the next step. <b>Tap the top third</b>, or <b>Back</b> at the bottom left, to go to the previous one.</li>
+      <li><b>Tap the lower two-thirds of the screen</b> to go to the next step. <b>Tap the top third</b> to go back to the previous one.</li>
       <li><b>Or scroll.</b> Drag or flick up and down, as on any page, to move through several steps at once. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus.</li>
       <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; the lines below are what is coming next, slightly smaller and dimmer; faint lines above are done.</li>
       <li>If a note is too long for the screen, each tap moves down to the next screenful of that note, and only moves on once its end is showing. You can also drag it and stop anywhere inside it; it will not spring back.</li>
@@ -244,13 +252,15 @@ audio{width:100%;margin:6px 0 12px}
       <li><span class="sw" style="background:var(--ahead)"></span><b>Ahead</b>: the needle has not reached the block yet. The blue gap is your cushion.</li>
       <li><span class="sw" style="background:var(--behind)"></span><b>Behind</b>: the needle has passed the block. The gap turns <span style="color:var(--late)">red</span> once you are more than a minute (or 10% of the talk) behind.</li>
       <li>The label gives the size of the gap: &ldquo;0:44 behind&rdquo; means you would finish 44 seconds late at the planned pace.</li>
-      <li>Top left is time elapsed, top right is time left. A red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
+      <li>The large time at the top is time elapsed, and the time in brackets beside it is time left. Once you pass the target it turns red and shows how far over you are, such as (+1:30).</li>
+      <li>Under the bar on the right, a red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
     </ul>
-    <h3>The menu</h3>
+    <h3>Pause and the menu</h3>
     <ul>
-      <li>The <b>&#9776;</b> button, bottom right, opens it. So does the phone's back gesture.</li>
-      <li><b>Pause</b> stops the timer and the recording together; tap the screen to carry on.</li>
-      <li><b>Text A&minus; / A+</b> changes the text size. <b>Toggle full screen</b> turns full screen off or on.</li>
+      <li>The two small buttons at the top left are the menu <b>&#9776;</b> and <b>pause</b>.</li>
+      <li><b>Pause</b> (two bars) stops the timer and the recording together, which is handy the moment you finish speaking. The button turns into a play arrow; press it, or tap anywhere on the screen, to carry on.</li>
+      <li>The menu slides in from the left. The phone's back gesture opens it too. Tap outside it to close it.</li>
+            <li><b>Text A&minus; / A+</b> changes the text size. <b>Toggle full screen</b> turns full screen off or on.</li>
       <li><b>Finish talk</b> (tap twice) stops the recording and shows your total time, planned against actual time per section, and a <b>Save to device</b> button that puts the audio in Downloads.</li>
     </ul>
     <h3>If something goes wrong</h3>
@@ -341,13 +351,14 @@ Plain lines work too</pre>
   <div id="tap">
     <header id="hud">
       <div class="hud-row">
-        <div id="tElapsed">0:00</div>
+        <button id="bMenu" class="hb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button id="bPause" class="hb" aria-label="Pause" disabled><svg class="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <div class="clock"><span id="tElapsed">0:00</span><span id="tLeft"></span></div>
         <div id="pill" data-s="ready">Ready</div>
-        <div class="hud-right"><div id="tLeft"></div><div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div></div>
       </div>
       <div id="track"><div id="trFill"></div><div id="trGap"></div><div id="trCur"></div><div id="trTicks"></div><div id="needle"></div></div>
     </header>
-    <div id="crumb"></div>
+    <div id="sub"><div id="crumb"></div><div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div></div>
     <main id="stage">
       <div id="scroll"></div>
       <div id="ready" hidden><span class="dnd">Have you enabled Do Not Disturb or Airplane mode?</span><b>Tap anywhere to start</b><span id="readyTxt"></span></div>
@@ -355,12 +366,8 @@ Plain lines work too</pre>
       <div id="toast"></div>
     </main>
   </div>
-  <footer id="strip">
-    <button id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-    <div id="count"></div>
-    <button id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </footer>
   <div id="sheet"><div class="panel">
+    <div id="mCount"></div>
     <button class="btn full" id="mPause">Pause</button>
     <button class="btn" id="mSmaller">Text A&minus;</button>
     <button class="btn" id="mBigger">Text A+</button>
@@ -732,7 +739,7 @@ function refreshChecks(offline){
 
 /* ================= present ================= */
 const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:[],els:[],plan:null};
-const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl')};
+const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl'),pause:$('#bPause')};
 const elapsed=()=>S.acc+(S.running?(Date.now()-S.resumeAt)/1000:0);
 let wake=null,tickT=null,meterT=null,lastNav=0,toastT=null;
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch{}}
@@ -857,13 +864,13 @@ function paint(){
   const names=path.filter(p=>p!==S.plan.lead).map(p=>plain(p.text)),cr=$('#crumb');
   cr.textContent=names.join('  \u203A  ');
   while(names.length>1&&cr.scrollWidth>cr.clientWidth){names.shift();cr.textContent='\u2026  \u203A  '+names.join('  \u203A  ')}
-  $('#count').innerHTML=`<b>${S.idx+1} / ${nodes.length}</b>${S.idx===nodes.length-1?'last step':''}`;
 }
 function tick(){
   if(!S.on||S.idx<0)return;
   const p=S.plan,T=p.T,t=elapsed(),s=p.start[S.idx],e=p.start[S.idx+1],pc=v=>(Math.max(0,Math.min(1,v/T))*100).toFixed(2)+'%';
   P.el.textContent=fmt(t);P.el.classList.toggle('over',t>T);
-  P.left.textContent=t>T?'over '+fmt(t-T):fmt(T-t)+' left';
+  P.left.textContent=t>T?'(+'+fmt(t-T)+')':'('+fmt(T-t)+')';P.left.classList.toggle('over',t>T);
+  P.pause.disabled=!S.started;P.pause.classList.toggle('on',S.paused);P.pause.setAttribute('aria-label',S.paused?'Resume':'Pause');
   let st='ready',txt='Ready';
   if(S.paused){st='paused';txt='Paused'}
   else if(S.started){
@@ -935,7 +942,7 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
 /* ---- present input ---- */
 {const tap=$('#tap');let g=null,wheelT=0;
   tap.addEventListener('pointerdown',e=>{
-    if(e.button||g)return;
+    if(e.button||g||e.target.closest('button'))return;                 // the two buttons in the top bar handle themselves
     g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]]};
     if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
     try{tap.setPointerCapture(e.pointerId)}catch{}
@@ -964,11 +971,12 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
   tap.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(V.q+e.deltaY);render();
     clearTimeout(wheelT);wheelT=setTimeout(()=>animateTo(restAt(V.q),90),140)},{passive:false});
 }
-$('#bBack').addEventListener('click',()=>go(-1));
 const sheet=$('#sheet');
 function openMenu(){$('#mPause').textContent=S.paused?'Resume timer':'Pause timer'+(Rec.state==='rec'?' and recording':'');$('#mPause').disabled=!S.started;
+  $('#mCount').textContent='Step '+(S.idx+1)+' of '+S.plan.nodes.length;
   $('#mFinish').textContent=S.started?'Finish talk':'Exit';delete $('#mFinish').dataset.armed;sheet.classList.add('on')}
 $('#bMenu').addEventListener('click',openMenu);
+$('#bPause').addEventListener('click',()=>{navigator.vibrate?.(S.paused?10:[8,50,8]);setPaused(!S.paused)});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
 $('#mClose').onclick=()=>sheet.classList.remove('on');
 $('#mPause').onclick=()=>{setPaused(!S.paused);sheet.classList.remove('on')};

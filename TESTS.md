@@ -48,7 +48,7 @@ There are two kinds of check:
 | --- | --- |
 | Tap the lower two-thirds | Next step moves to the focus line and grows; short vibration on a phone |
 | Tap the top third, including on the timer bar | Previous step; double vibration |
-| Press **Back** | Previous step |
+| Tap right at the bottom edge of the screen | Next step; the notes run to the bottom of the screen and there is no bottom bar |
 | Drag slowly less than half a step and let go | Springs back to the same step |
 | Drag more than half a step and let go | Settles on the next step |
 | Flick up, then down | Travels several steps and settles with exactly one step in focus |
@@ -68,7 +68,8 @@ There are two kinds of check:
 | Stay on the first step past its planned time | Label goes from on track to **behind** (amber), then red when more than a minute or 10% of the talk behind |
 | Tap ahead quickly | Label shows **ahead** with a blue gap between the needle and the white block |
 | Scroll ahead and back again | Pace follows whichever step is in focus |
-| Top left and top right | Time elapsed and time left; they add up to the target |
+| Top row, beside the two buttons | Time elapsed, with time left in brackets; they add up to the target |
+| Run past the target | Both times turn red and the brackets show how far over, such as (+1:30) |
 
 ## 5. Recording
 
@@ -77,7 +78,10 @@ There are two kinds of check:
 | Talk for a minute, then **Finish talk** (tap twice) | Results page has a player; the audio plays back and is as long as the talk |
 | **Save to device** **(phone only)** | A `.webm` file appears in Downloads and plays in another app |
 | **Share…** **(phone only)** | Android's share sheet opens with the audio file |
-| **Pause** from the menu, wait, tap to resume | Timer and recording both stop and restart; the pause is not in the audio |
+| Before starting | The pause button (top left, second button) is greyed out |
+| Press the pause button, wait, press it again | It turns lilac with a play arrow while paused; the clock holds, **REC PAUSED** shows, and the "Paused — tap to resume" card appears. Pressing again restarts both; the pause is not in the audio |
+| Pause, then tap anywhere on the notes | Resumes without moving to another step |
+| **Pause** from the menu | Same as the pause button |
 | Take a phone call or let another app use the microphone **(phone only)** | **MIC MUTED** shows while the microphone is taken, and **REC** returns afterwards |
 | Deny the microphone, then press **Present** | A message says there is no microphone and it is not recording; the talk still runs and is listed afterwards as "no audio" |
 
@@ -90,6 +94,8 @@ There are two kinds of check:
 | **Discard** instead of resuming | The offer goes away; what was recorded is still listed under recordings as "not finished", and View says it has no timing results |
 | Swipe out of full screen by accident | The next tap puts full screen back and also moves on |
 | Turn full screen off from the menu | It stays off |
+| Press the menu button (top left) | The menu slides in from the left and shows "Step N of M" |
+| Tap outside the menu, or **Back to talk** | The menu slides away; the step does not change |
 | Phone back gesture | Opens the menu and does not leave the talk |
 | Leave the phone untouched for several minutes **(phone only)** | The screen stays on |
 | Lock the phone, unlock, come back **(phone only)** | The talk is still there; the clock kept counting. Check whether recording continued |
@@ -112,6 +118,7 @@ There are two kinds of check:
 | **Text A−** and **A+** from the menu | Text size changes; the same step stays in focus at the focus line |
 | Hold the phone sideways before pressing **Present** | Landscape layout; the step in focus is still readable |
 | Turn the phone during a talk **(phone only)** | The screen does not rotate |
+| Narrow phone (360 px wide, such as a Galaxy S22) with long times, such as 12:34 elapsed and "11:23 behind" | Buttons, times and pace label all fit on the top row. If there is ever too little room, the bracketed time left is the one thing that disappears; nothing else is cut off |
 | Deeply indented notes (four levels) | Each level is indented; long words wrap and nothing runs off the right edge |
 | Notes with `**bold**`, `*italic*` and `` `code` `` | Shown as highlighted, italic and monospaced text |
 
