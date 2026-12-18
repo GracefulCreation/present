@@ -1,0 +1,140 @@
+# Testing Present
+
+Present is one static page with no build step, so there is no test suite to run. This file is the list of things
+to check before trusting a change, and what the right result looks like.
+
+There are two kinds of check:
+
+- **On a phone, by hand.** The only way to prove the microphone, full screen, keeping the screen on, installing and
+  offline use. Items marked **(phone only)** cannot be checked any other way.
+- **In a desktop browser.** Everything else behaves the same in Chrome on a computer with the window narrowed, or
+  in Chrome's device toolbar. These are also the checks that can be scripted (see the end of this file).
+
+## Setting up
+
+- Test from an **https** address (the published site). Recording and offline use do not work from a downloaded
+  copy of the page, so a downloaded copy is only good for checking layout and navigation.
+- Use Chrome on Android. For a clean start, clear the site's data: Chrome menu, Settings, Site settings, All sites,
+  pick the site, Clear & reset. This deletes notes and recordings held for the site.
+- Press **Example** on the start page to load sample notes. For long-note checks, add one line of 150 words or more.
+- After a change is published, reload twice. The first reload fetches the new version in the background; the
+  second one shows it.
+
+## 1. Start page
+
+| Check | Expected |
+| --- | --- |
+| Open the page for the first time | Notice about use at your own risk, privacy and recording is visible; **How to use** opens and closes |
+| Press **Example** | Notes appear; the Notes heading shows the number of steps, and the plan lists each section with its time |
+| Type, **Paste**, **Open file** (a .txt or .md file) | Each puts text in the notes box; the plan updates |
+| Change the target with −, + and the preset buttons | Planned time per section changes and adds up to the target |
+| Add a pin such as `[2m]` to a heading | That section is planned at 2:00; the others share what is left |
+| Pin more time than the target allows | A note says the pins were scaled to fit |
+| Reload the page | Notes, target and text size are still there |
+| Ticks at the bottom of the page **(phone only)** | Recording, screen stays on, full screen and offline are all ticked when opened from https |
+
+## 2. Getting ready and starting
+
+| Check | Expected |
+| --- | --- |
+| Press **Present** | Full screen; first step is showing; card reads "Have you enabled Do Not Disturb or Airplane mode?" above "Tap anywhere to start" |
+| First time **(phone only)** | Chrome asks for the microphone once; after allowing, the mic bar at the top right moves when you speak |
+| Wait on the start card | Timer stays at 0:00 and nothing is recorded |
+| Tap anywhere, including the top third | Timer starts, **REC** shows, and the first step stays in focus |
+
+## 3. Moving through the talk
+
+| Check | Expected |
+| --- | --- |
+| Tap the lower two-thirds | Next step moves to the focus line and grows; short vibration on a phone |
+| Tap the top third, including on the timer bar | Previous step; double vibration |
+| Press **Back** | Previous step |
+| Drag slowly less than half a step and let go | Springs back to the same step |
+| Drag more than half a step and let go | Settles on the next step |
+| Flick up, then down | Travels several steps and settles with exactly one step in focus |
+| Drag, hold still for a moment, then lift | Stops where it is (settles to the nearest step); it does not fly on |
+| Watch the text while dragging slowly | Steps only grow and shrink. **No line changes its line breaks**, and nothing below jumps a line |
+| Look at the steps below the one in focus | Smaller and slightly dimmed but easy to read; steps already done are much fainter |
+| A note longer than the screen: tap | Moves down one screenful at a time, and only moves on once its end is showing |
+| A note longer than the screen: drag slowly and stop | Stays where you left it, without springing back |
+| Go back onto a long note from the step after it | Lands at its top |
+| Tap on the last step | Message: "End of notes — open the menu to finish" |
+| Bluetooth clicker or keyboard | Arrows, Page Up/Down and Space move one step |
+
+## 4. Pace bar
+
+| Check | Expected |
+| --- | --- |
+| Stay on the first step past its planned time | Label goes from on track to **behind** (amber), then red when more than a minute or 10% of the talk behind |
+| Tap ahead quickly | Label shows **ahead** with a blue gap between the needle and the white block |
+| Scroll ahead and back again | Pace follows whichever step is in focus |
+| Top left and top right | Time elapsed and time left; they add up to the target |
+
+## 5. Recording
+
+| Check | Expected |
+| --- | --- |
+| Talk for a minute, then **Finish talk** (tap twice) | Results page has a player; the audio plays back and is as long as the talk |
+| **Save to device** **(phone only)** | A `.webm` file appears in Downloads and plays in another app |
+| **Share…** **(phone only)** | Android's share sheet opens with the audio file |
+| **Pause** from the menu, wait, tap to resume | Timer and recording both stop and restart; the pause is not in the audio |
+| Take a phone call or let another app use the microphone **(phone only)** | **MIC MUTED** shows while the microphone is taken, and **REC** returns afterwards |
+| Deny the microphone, then press **Present** | A message says there is no microphone and it is not recording; the talk still runs and is listed afterwards as "no audio" |
+
+## 6. Interruptions and resuming
+
+| Check | Expected |
+| --- | --- |
+| Reload the page mid-talk | Start page offers **Resume talk**; resuming returns to the same step and the clock has kept counting |
+| Finish after a resume | One recording, with the parts joined; only the time the page was closed is missing |
+| **Discard** instead of resuming | The offer goes away; what was recorded is still listed under recordings as "not finished", and View says it has no timing results |
+| Swipe out of full screen by accident | The next tap puts full screen back and also moves on |
+| Turn full screen off from the menu | It stays off |
+| Phone back gesture | Opens the menu and does not leave the talk |
+| Leave the phone untouched for several minutes **(phone only)** | The screen stays on |
+| Lock the phone, unlock, come back **(phone only)** | The talk is still there; the clock kept counting. Check whether recording continued |
+| Switch to another app and back **(phone only)** | Same as above |
+
+## 7. Results and the recordings list
+
+| Check | Expected |
+| --- | --- |
+| Finish a talk | Total time against target, a row per section with planned and actual time, and the recording |
+| Press **Done** | Back to the start page; the talk is listed under **Recordings kept on this device** with one **View** button |
+| Press **View** | The same results page reopens, including the per-section times and the player |
+| **Delete this talk** (tap twice) on that page | The talk leaves the list, and stays gone after a reload |
+| A talk made without the microphone | Listed as "no audio"; View shows the times with no player |
+
+## 8. Display
+
+| Check | Expected |
+| --- | --- |
+| **Text A−** and **A+** from the menu | Text size changes; the same step stays in focus at the focus line |
+| Hold the phone sideways before pressing **Present** | Landscape layout; the step in focus is still readable |
+| Turn the phone during a talk **(phone only)** | The screen does not rotate |
+| Deeply indented notes (four levels) | Each level is indented; long words wrap and nothing runs off the right edge |
+| Notes with `**bold**`, `*italic*` and `` `code` `` | Shown as highlighted, italic and monospaced text |
+
+## 9. Installing and offline (phone only)
+
+| Check | Expected |
+| --- | --- |
+| Chrome menu, **Add to Home screen** or **Install** | A Present icon appears on the home screen |
+| Open from the icon | No address bar; notes and recordings from the browser are still there |
+| Switch on Airplane mode and open from the icon | The page opens and a whole talk, including recording and Save, works |
+
+## 10. Safety checks after any change
+
+| Check | Expected |
+| --- | --- |
+| Open Chrome's developer console on a computer and run through a talk | No errors and no Content Security Policy warnings |
+| Network tab during a talk | No requests to any address other than the site itself |
+| `sw.js` | The cache name has been bumped, or phones will keep showing the old version |
+
+## Scripted checks
+
+Most of sections 1 to 8 and 10 have been run as scripts during development: Playwright driving headless Chromium
+as an emulated Pixel 7 with a simulated microphone, including real touch drags and flicks, reloading mid-talk,
+and checking the joined recording's length and timestamps with ffmpeg. Those scripts are not in this repository.
+
+The items marked **(phone only)** have never been covered by a script, and need a real phone each time.
