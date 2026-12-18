@@ -168,7 +168,7 @@ audio{width:100%;margin:6px 0 12px}
 #crumb{min-height:37px;padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));background:#000;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:13%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
 #scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
 .n{--a:0;--o:.71;--s:calc(.6 + .4*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
@@ -814,7 +814,7 @@ function measure(){
   V.H=S.els.map(e=>e.firstChild.offsetHeight);            // every step's height at full size (scaling does not change it)
   S.els.forEach((e,i)=>e.style.setProperty('--h',V.H[i]));
   V.P=[0];for(const h of V.H)V.P.push(V.P[V.P.length-1]+h);
-  const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.17);V.room=sh-V.anchor-20;
+  const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.085);V.room=sh-V.anchor-20;
   V.zmax=(+el.fs.value||32)*3.2;
   V.max=V.P[n-1]+Math.max(0,V.H[n-1]-V.room);V.i=-1;
 }
