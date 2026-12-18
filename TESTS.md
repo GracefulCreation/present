@@ -70,11 +70,11 @@ There are two kinds of check:
 
 | Check | Expected |
 | --- | --- |
-| Look at the bar | The solid white block with the pointer above it is the step in focus; the thinner, fainter line is the clock |
+| Look at the bar at arm's length | The solid white block with the pointer above it is the step in focus; the fainter line is the clock, and is still easy to see |
 | Stay on a step past its planned time | Label goes from on track to **behind** in amber, then red once you are behind by more than the leeway allowed at that point |
-| With "fine to run over by" set to 2, get behind halfway through a 20-minute talk | Amber up to 1:00 behind; red beyond that |
-| With "fine to finish early by" set to 2, get ahead halfway through | Blue up to 1:00 ahead; red beyond that, still labelled "ahead" |
-| Fall behind in the first minute | Amber first; it only goes red past a small minimum (about twice the on-track tolerance), not straight away |
+| With "fine to run over by" set to 3, get behind in a 20-minute talk | Amber up to 1:00 behind at the start, 2:00 halfway through and 3:00 at the end; red beyond that |
+| With "fine to finish early by" set to 3, get ahead halfway through | Blue up to 2:00 ahead; red beyond that, still labelled "ahead" |
+| Set a leeway of 1 minute or less | It applies as it is from start to finish |
 | Set both leeways to 0 | Anything outside the on-track tolerance is red |
 | Tap ahead quickly | Label shows **ahead** with a blue gap between the clock line and your block |
 | Scroll ahead and back again | Pace follows whichever step is in focus |

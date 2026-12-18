@@ -170,7 +170,7 @@ audio{width:100%;margin:6px 0 12px}
 #trGap.ahead{background:var(--ahead)} #trGap.behind{background:var(--behind)} #trGap.late{background:var(--late)}
 #trTicks{left:0;right:0}
 #trTicks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
-#needle{width:2px;margin-left:-1px;top:-5px!important;bottom:-5px!important;background:#fff;opacity:.6;border-radius:1px;box-shadow:0 0 0 1.5px var(--bg);transition:left .25s linear}
+#needle{width:4px;margin-left:-2px;top:-5px!important;bottom:-5px!important;background:#fff;opacity:.6;border-radius:2px;box-shadow:0 0 0 1.5px var(--bg);transition:left .25s linear}
 #crumb{min-height:37px;padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));background:#000;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
@@ -258,7 +258,7 @@ audio{width:100%;margin:6px 0 12px}
       <li><span class="sw" style="background:var(--ok)"></span><b>On track</b>: the clock line is inside your block.</li>
       <li><span class="sw" style="background:var(--ahead)"></span><b>Ahead</b>: your block is to the right of the clock line. The blue gap is your cushion.</li>
       <li><span class="sw" style="background:var(--behind)"></span><b>Behind</b>: your block is to the left of the clock line, and the gap is amber.</li>
-      <li><span class="sw" style="background:var(--late)"></span><b>Outside your range</b>: the gap and the label turn red when you are further ahead or behind than the leeway you set under Target duration. The leeway builds up through the talk: if running 2 minutes over is fine, then a quarter of the way through you are allowed to be 30 seconds behind, and halfway through, a minute. There is a small minimum so the first minute or so does not go red at once.</li>
+      <li><span class="sw" style="background:var(--late)"></span><b>Outside your range</b>: the gap and the label turn red when you are further ahead or behind than the leeway you set under Target duration. The leeway starts at 1 minute and grows steadily to the full amount by the end: if running 3 minutes over is fine, you can be 1 minute behind at the start, 2 minutes behind halfway through and 3 at the end. A leeway of less than a minute applies as it is throughout, and 0 means red as soon as you are off track.</li>
       <li>The label gives the size of the gap: &ldquo;0:44 behind&rdquo; means you would finish 44 seconds late at the planned pace.</li>
       <li>The large time at the top is time elapsed, and the time in brackets beside it is time left. Once you pass the target it shows how far over you are, such as (+1:30): amber while that is within the leeway you set, red beyond it.</li>
       <li>At the right-hand end of the bar, a red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
@@ -496,12 +496,13 @@ function buildPlan(text,T){
 const span=(p,n)=>p.start[n.end+1]-p.start[n.idx];
 /* How the clock compares with the plan for the step in focus. d>0: ahead by d seconds; d<0: behind.
    Inside the step's planned window, give or take a small tolerance, is on track. Past that, being ahead or behind is
-   acceptable while it stays inside the allowance: U seconds early and O seconds late for the whole talk, shared
-   out in proportion to how far through the plan the step is. Outside the allowance is 'early' or 'late'. */
+   acceptable while it stays inside the leeway, which starts at one minute and grows steadily through the plan to
+   U seconds early and O seconds late at the end. A leeway set below a minute is that amount throughout, so zero
+   means no leeway at all. Outside the leeway is 'early' or 'late'. */
 function pace(t,s,e,T,U=120,O=120){
   let d=0;if(t<s)d=s-t;else if(t>e)d=e-t;
   const tol=Math.min(30,Math.max(8,T*.015));
-  const room=(A,f)=>Math.max(A*Math.max(0,Math.min(1,f)),Math.min(A,tol*2));      // a small floor, so the first minute is not alarming
+  const room=(A,f)=>{const b=Math.min(A,60);return b+(A-b)*Math.max(0,Math.min(1,f))};
   let st='ok';
   if(d>tol)st=d>room(U,s/T)?'early':'ahead';
   else if(d<-tol)st=-d>room(O,e/T)?'late':'behind';
@@ -716,7 +717,7 @@ function refreshPlan(){
   $('#planNote').hidden=!plan.note;$('#planNote').textContent=plan.note;
   document.querySelectorAll('#minChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.m*60===T));
   const U=underSec(),O=overSec();
-  $('#rangeTxt').textContent=U||O?`Finishing between ${fmt(T-U)} and ${fmt(T+O)} is fine. The allowance builds up through the talk: halfway through, half of it.`
+  $('#rangeTxt').textContent=U||O?`Finishing between ${fmt(T-U)} and ${fmt(T+O)} is fine.`+(U>60||O>60?' During the talk the leeway starts at 1:00 and grows to the full amount by the end.':'')
     :'No leeway: any drift from the plan shows as outside your range.';
 }
 let saveT;
