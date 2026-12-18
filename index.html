@@ -18,7 +18,7 @@
   --bg:#0b0d11; --surface:#141820; --surface2:#1c222c; --line:#2a3240;
   --text:#f3f5f9; --muted:#8d97a8; --accent:#b9a8ff;
   --ok:#4ade80; --ahead:#4cc9f0; --behind:#fbbf24; --late:#ff6b5e; --rec:#ff4d4d;
-  --fs:32px;
+  --fs:32px;--k:.6;--up:.7;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
@@ -74,6 +74,10 @@ details.help code{background:var(--bg);border-radius:5px;padding:1px 5px;color:v
   font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.range label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+.range .stepper{gap:5px} .range .stepper button{width:36px;height:40px;font-size:20px;border-radius:10px} .range .stepper input{width:52px;height:40px;font-size:18px;border-radius:10px}
+#rangeTxt{margin:12px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted);min-height:36px}
 .chip.on{border-color:var(--accent);color:var(--accent)}
 .plan-row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0;border-top:1px solid var(--line)}
@@ -93,7 +97,8 @@ details.help code{background:var(--bg);border-radius:5px;padding:1px 5px;color:v
 .switch input:checked+i::after{left:25px;background:#15102b}
 .switch input:disabled+i{opacity:.4}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
-#sample{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:650;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sample{margin-top:6px;padding:10px 12px;border-radius:12px;background:#000;line-height:1.25;overflow:hidden;white-space:nowrap}
+#sample div{overflow:hidden;text-overflow:ellipsis} #sample2{opacity:var(--up);margin-top:.3em}
 .recitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .recitem:first-of-type{border-top:0}
 .recitem .meta{flex:1;min-width:0}
@@ -125,78 +130,88 @@ audio{width:100%;margin:6px 0 12px}
 /* ---------- present ---------- */
 #present{position:fixed;inset:0;flex-direction:column;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #tap{flex:1;min-height:0;display:flex;flex-direction:column;cursor:pointer}
-#hud{padding:calc(10px + var(--sat)) calc(16px + var(--sar)) 10px calc(16px + var(--sal));background:var(--bg);border-bottom:1px solid var(--line)}
-.hud-row{display:flex;align-items:center;gap:10px}
-#tElapsed{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;min-width:2.6em}
-#tElapsed.over{color:var(--late)}
-#pill{margin:0 auto;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-weight:750;font-size:16px;
+#hud{padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 10px calc(10px + var(--sal));background:var(--bg);border-bottom:1px solid var(--line)}
+.hud-row{display:flex;align-items:center;gap:4px}
+.hb{flex:none;position:relative;width:40px;height:36px;padding:0;border-radius:11px;background:var(--surface2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.hb::after{content:"";position:absolute;inset:-8px -2px -10px}      /* a touch target larger than the button looks */
+.hb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.hb:active{background:var(--line)}
+.hb:disabled{opacity:.4}
+#bPause .i-play{display:none;fill:currentColor;stroke-width:2}
+#bPause.on{background:var(--accent);border-color:var(--accent);color:#15102b}
+#bPause.on .i-pause{display:none} #bPause.on .i-play{display:block}
+/* if the row is too narrow for everything, the time left wraps onto a second line, which is cut off: it is the first thing to go */
+.clock{flex:0 1 auto;min-width:min-content;height:28px;overflow:hidden;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:0 4px;margin:0 3px 0 5px;
+  white-space:nowrap;font-variant-numeric:tabular-nums}
+#tElapsed{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:28px}
+#tElapsed.past,#tLeft.past{color:var(--behind)}
+#tElapsed.over,#tLeft.over{color:var(--late)}
+#tLeft{font-size:14px;font-weight:600;color:var(--muted)}
+#pill{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-weight:750;font-size:15px;
   font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--surface2);color:var(--muted);--c:var(--muted)}
 #pill::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
-#pill[data-s=ok]{--c:var(--ok)} #pill[data-s=ahead]{--c:var(--ahead)} #pill[data-s=behind]{--c:var(--behind)} #pill[data-s=late]{--c:var(--late)}
-#pill[data-s=ok],#pill[data-s=ahead],#pill[data-s=behind],#pill[data-s=late]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
-.hud-right{text-align:right;line-height:1.15;min-width:4.6em}
-#tLeft{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
-#rec{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+@media (max-width:399px){#pill::before{display:none}}
+#pill[data-s=ok]{--c:var(--ok)} #pill[data-s=ahead]{--c:var(--ahead)} #pill[data-s=behind]{--c:var(--behind)} #pill[data-s=late],#pill[data-s=early]{--c:var(--late)}
+#pill[data-s=ok],#pill[data-s=ahead],#pill[data-s=behind],#pill[data-s=late],#pill[data-s=early]{color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.bar-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+#rec{flex:none;min-width:76px;height:14px;line-height:1;display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
 #rec .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 #rec .lvl{width:30px;height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
 #rec .lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .09s linear}
 #rec[data-s=rec]{color:var(--rec)} #rec[data-s=rec] .dot{background:var(--rec);animation:pulse 1.6s infinite}
-#rec[data-s=error]{color:var(--late)} #rec[data-s=error] .dot{background:var(--late)} #rec[data-s=error] .lvl{display:none}
+#rec[data-s=error]{color:var(--late)} #rec[data-s=error] .dot{background:var(--late)} #rec[data-s=error] .lvl,#rec[data-s=paused] .lvl{display:none}
 @keyframes pulse{50%{opacity:.35}}
-#track{position:relative;height:14px;margin-top:12px;border-radius:7px;background:var(--surface2)}
+#track{position:relative;flex:1;min-width:0;height:14px;border-radius:7px;background:var(--surface2)}
 #track>div{position:absolute;top:0;bottom:0}
 #trFill{left:0;background:#7d8798;border-radius:7px 0 0 7px}
-#trCur{background:#fff;min-width:3px}
+#trCur{top:-3px!important;bottom:-3px!important;background:#fff;min-width:4px;border-radius:2px;box-shadow:0 0 0 1.5px var(--bg)}
+#trCur::before{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 #trGap.ahead{background:var(--ahead)} #trGap.behind{background:var(--behind)} #trGap.late{background:var(--late)}
 #trTicks{left:0;right:0}
 #trTicks i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg)}
-#needle{width:3px;margin-left:-1.5px;top:-5px!important;bottom:-5px!important;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--bg);transition:left .25s linear}
-#needle::before{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0}
-#crumb{padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:37px;background:#000}
+#needle{width:4px;margin-left:-2px;top:-5px!important;bottom:-5px!important;background:#fff;opacity:.6;border-radius:2px;box-shadow:0 0 0 1.5px var(--bg);transition:left .25s linear}
+#crumb{min-height:37px;padding:9px calc(18px + var(--sar)) 7px calc(18px + var(--sal));background:#000;font-size:14px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:13%;z-index:1;pointer-events:none}
-#stage::before{top:0;background:linear-gradient(to bottom,#000,transparent)}
-#stage::after{bottom:0;background:linear-gradient(to top,#000,transparent)}
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
-#scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);transition:transform .32s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.n{position:relative;padding:.3em 18px .3em calc(20px + var(--d)*15px);font-size:calc(var(--fs)*.6);line-height:1.22;opacity:.42;overflow-wrap:anywhere;transition:opacity .25s,color .25s}
+#scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
+.n{--a:0;--o:var(--up);--s:calc(var(--k) + (1 - var(--k))*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
+  font-size:var(--fs);opacity:calc(var(--o) + (1 - var(--o))*var(--a));transition:color .25s}
+.n .t{line-height:1.16;padding:.42em 0;overflow-wrap:anywhere;transform:scale(var(--s));transform-origin:0 0;-webkit-text-stroke:calc(var(--a)*.02em) currentColor}
+.n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:calc(.42em*var(--s));bottom:calc(.42em*var(--s));width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
 .n.h{font-weight:750}
-.n.done{opacity:.2}
-.n.kid{opacity:.72}
-.n.path{opacity:.95;color:var(--accent)}
-.n.cur{opacity:1;font-size:var(--fs);font-weight:680;padding-top:.42em;padding-bottom:.42em;line-height:1.16}
-.n.cur::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:.42em;bottom:.42em;width:5px;border-radius:3px;background:var(--accent)}
+.n.done{--o:.2}
+.n.kid{--o:calc((var(--up) + 1)/2)}
+.n.path{--o:.95;color:var(--accent)}
 .n strong{color:#ffe08a;font-weight:inherit}
-.n.cur strong{font-weight:800}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
-#ready,#paused{position:absolute;left:16px;right:16px;bottom:22px;padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
+#ready,#paused{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab));padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
   box-shadow:0 10px 40px #000a}
 #ready b,#paused b{display:block;font-size:22px}
 #ready span{display:block;font-size:14.5px;font-weight:600;opacity:.8;margin-top:2px}
 #ready .dnd{opacity:1;font-weight:750;font-size:15.5px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #15102b40}
-#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+#toast{position:absolute;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);border-radius:999px;
   padding:9px 16px;font-size:15px;font-weight:600;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
-#strip{display:flex;align-items:stretch;gap:10px;padding:10px calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));background:var(--bg);border-top:1px solid var(--line)}
-#strip button{border-radius:16px;background:var(--surface2);border:1px solid var(--line);font-weight:700;min-height:64px}
-#strip button:active{background:var(--line)}
-#bBack{flex:1.5;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
-#bBack svg,#bMenu svg{width:24px;height:24px}
-#count{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.2}
-#count b{font-size:19px;color:var(--text)}
-#bMenu{width:68px;display:flex;align-items:center;justify-content:center}
-#sheet{position:absolute;inset:0;background:#000b;display:none;align-items:flex-end;touch-action:manipulation}
-#sheet.on{display:flex}
-#sheet .panel{width:100%;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;
-  padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sheet{position:absolute;inset:0;z-index:3;background:#000b;display:flex;visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s;touch-action:manipulation}
+#sheet.on{visibility:visible;opacity:1;transition:opacity .18s}
+#sheet .panel{width:min(300px,84%);height:100%;overflow-y:auto;background:var(--surface);border-right:1px solid var(--line);border-radius:0 22px 22px 0;
+  padding:calc(14px + var(--sat)) 14px calc(16px + var(--sab)) calc(14px + var(--sal));display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;
+  transform:translateX(-102%);transition:transform .2s ease-out}
+#sheet.on .panel{transform:none}
 #sheet .btn{min-height:58px;font-size:17px}
 #sheet .full{grid-column:1/-1}
+.szrow{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.szrow span{flex:1;font-weight:650;font-size:16px;padding-left:2px} .szrow small{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-left:4px}
+#sheet .szrow .btn{flex:none;width:66px}
+#mCount{grid-column:1/-1;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 2px 0}
 @media (max-height:480px){
   #hud{padding-top:calc(6px + var(--sat));padding-bottom:7px}
-  #tElapsed{font-size:26px} #track{margin-top:8px;height:10px}
+  #tElapsed{font-size:22px} .hb{height:30px} .bar-row{margin-top:8px} #track{height:10px}
   #crumb{min-height:0;padding-top:5px;padding-bottom:3px}
-  #strip{padding-top:6px;padding-bottom:calc(6px + var(--sab))} #strip button{min-height:46px}
+  #sheet .btn{min-height:46px}
 }
 </style>
 </head>
@@ -230,25 +245,31 @@ audio{width:100%;margin:6px 0 12px}
     </ul>
     <h3>Moving through the talk</h3>
     <ul>
-      <li><b>Tap anywhere above the bottom strip</b> to go to the next step. <b>Back</b>, bottom left, goes to the previous one.</li>
-      <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; brighter lines below are its sub-points; faint lines are done or still to come.</li>
-      <li>If a note is too long for the screen, tapping scrolls it down first and only then moves on.</li>
+      <li><b>Tap the lower two-thirds of the screen</b> to go to the next step. <b>Tap the top third</b>, from the section title down, to go back to the previous one. The bar above the section title ignores taps, apart from its two buttons.</li>
+      <li><b>Or scroll.</b> Drag or flick up and down, as on any page, to move through several steps at once. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus.</li>
+      <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; the lines below are what is coming next, slightly smaller and dimmer; faint lines above are done.</li>
+      <li>If a note is too long for the screen, each tap moves down to the next screenful of that note, and only moves on once its end is showing. You can also drag it and stop anywhere inside it; it will not spring back.</li>
+      <li>The pace bar follows whichever step is in focus, so scrolling ahead to look at something will briefly show you as ahead.</li>
       <li>A short vibration confirms each tap (a double one for Back). A Bluetooth clicker or keyboard also works: arrows, Page Up/Down, Space.</li>
     </ul>
     <h3>Reading the pace bar</h3>
     <ul>
-      <li>The bar at the top is the whole talk, with gaps between sections. The <b>white needle</b> is the clock. The <b>white block</b> <span class="sw blk" style="background:#fff"></span>is the step you are on, placed where the plan expects it.</li>
-      <li><span class="sw" style="background:var(--ok)"></span><b>On track</b>: the needle is inside the white block.</li>
-      <li><span class="sw" style="background:var(--ahead)"></span><b>Ahead</b>: the needle has not reached the block yet. The blue gap is your cushion.</li>
-      <li><span class="sw" style="background:var(--behind)"></span><b>Behind</b>: the needle has passed the block. The gap turns <span style="color:var(--late)">red</span> once you are more than a minute (or 10% of the talk) behind.</li>
+      <li>The bar at the top is the whole talk, with gaps between sections. The <b>solid white block</b> <span class="sw blk" style="background:#fff"></span>with the pointer above it is where you are: the step in focus, placed where the plan expects it. The <b>thin, fainter line</b> is the clock: where the plan says you should be by now.</li>
+      <li><span class="sw" style="background:var(--ok)"></span><b>On track</b>: the clock line is inside your block.</li>
+      <li><span class="sw" style="background:var(--ahead)"></span><b>Ahead</b>: your block is to the right of the clock line. The blue gap is your cushion.</li>
+      <li><span class="sw" style="background:var(--behind)"></span><b>Behind</b>: your block is to the left of the clock line, and the gap is amber.</li>
+      <li><span class="sw" style="background:var(--late)"></span><b>Outside your range</b>: the gap and the label turn red when you are further ahead or behind than the leeway you set under Target duration. The leeway starts at 1 minute and grows steadily to the full amount by the end: if running 3 minutes over is fine, you can be 1 minute behind at the start, 2 minutes behind halfway through and 3 at the end. A leeway of less than a minute applies as it is throughout, and 0 means red as soon as you are off track.</li>
       <li>The label gives the size of the gap: &ldquo;0:44 behind&rdquo; means you would finish 44 seconds late at the planned pace.</li>
-      <li>Top left is time elapsed, top right is time left. A red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
+      <li>The large time at the top is time elapsed, and the time in brackets beside it is time left. Once you pass the target it shows how far over you are, such as (+1:30): amber while that is within the leeway you set, red beyond it.</li>
+      <li>At the right-hand end of the bar, a red dot with <b>REC</b> means the recording is running; <b>REC FAILED</b> or <b>MIC MUTED</b> means it is not capturing.</li>
     </ul>
-    <h3>The menu</h3>
+    <h3>Pause and the menu</h3>
     <ul>
-      <li>The <b>&#9776;</b> button, bottom right, opens it. So does the phone's back gesture.</li>
-      <li><b>Pause</b> stops the timer and the recording together; tap the screen to carry on.</li>
-      <li><b>Text A&minus; / A+</b> changes the text size. <b>Toggle full screen</b> turns full screen off or on.</li>
+      <li>The two small buttons at the top left are the menu <b>&#9776;</b> and <b>pause</b>.</li>
+      <li><b>Pause</b> (two bars) stops the timer and the recording together, which is handy the moment you finish speaking. The button turns into a play arrow; press it, or tap anywhere on the screen, to carry on.</li>
+      <li>The menu slides in from the left. The phone's back gesture opens it too. Tap outside it to close it.</li>
+            <li><b>Focus text A&minus; / A+</b> changes the size of the step you are on. <b>Other text A&minus; / A+</b> changes every other step; it cannot be larger than the focus text. <b>Upcoming</b> makes the steps still to come dimmer or brighter; steps already done stay faint. All three are also sliders under Options on this page.</li>
+      <li><b>Toggle full screen</b> turns full screen off or on.</li>
       <li><b>Finish talk</b> (tap twice) stops the recording and shows your total time, planned against actual time per section, and a <b>Save to device</b> button that puts the audio in Downloads.</li>
     </ul>
     <h3>If something goes wrong</h3>
@@ -299,6 +320,13 @@ Plain lines work too</pre>
     <div class="card-h"><h2>Target duration</h2><span class="muted">minutes</span></div>
     <div class="stepper"><button id="bMinus" aria-label="Less">&minus;</button><input id="mins" type="number" inputmode="decimal" min="1" max="600" step="1" aria-label="Target minutes"><button id="bPlus" aria-label="More">+</button></div>
     <div class="chips" id="minChips"></div>
+    <div class="range">
+      <div><label for="under">Fine to finish early by</label>
+        <div class="stepper"><button id="uMinus" aria-label="Less">&minus;</button><input id="under" type="number" inputmode="decimal" min="0" max="120" step="0.5" aria-label="Minutes under"><button id="uPlus" aria-label="More">+</button></div></div>
+      <div><label for="over">Fine to run over by</label>
+        <div class="stepper"><button id="oMinus" aria-label="Less">&minus;</button><input id="over" type="number" inputmode="decimal" min="0" max="120" step="0.5" aria-label="Minutes over"><button id="oPlus" aria-label="More">+</button></div></div>
+    </div>
+    <p id="rangeTxt"></p>
   </section>
 
   <section class="card">
@@ -312,9 +340,13 @@ Plain lines work too</pre>
     <label class="opt"><span>Record audio<small id="recHint">Saves the talk from this phone's microphone.</small></span>
       <span class="switch"><input type="checkbox" id="recOn"><i></i></span></label>
     <div class="opt" style="display:block">
-      <span>Text size <span class="muted" id="fsVal"></span></span>
-      <input type="range" id="fs" min="20" max="64" step="2">
-      <div id="sample">Sample text</div>
+      <span>Focus text size <span class="muted" id="fsVal"></span></span>
+      <input type="range" id="fs" min="20" max="64" step="2" aria-label="Focus text size">
+      <span>Other text size <span class="muted" id="fs2Val"></span></span>
+      <input type="range" id="fs2" min="12" max="48" step="1" aria-label="Other text size">
+      <span>Upcoming text brightness <span class="muted" id="upVal"></span></span>
+      <input type="range" id="up" min="30" max="100" step="5" aria-label="Upcoming text brightness">
+      <div id="sample"><div id="sample1">In focus</div><div id="sample2">Coming up next</div></div>
     </div>
   </section>
 
@@ -339,11 +371,15 @@ Plain lines work too</pre>
   <div id="tap">
     <header id="hud">
       <div class="hud-row">
-        <div id="tElapsed">0:00</div>
+        <button id="bMenu" class="hb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <button id="bPause" class="hb" aria-label="Pause" disabled><svg class="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <div class="clock"><span id="tElapsed">0:00</span><span id="tLeft"></span></div>
         <div id="pill" data-s="ready">Ready</div>
-        <div class="hud-right"><div id="tLeft"></div><div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div></div>
       </div>
-      <div id="track"><div id="trFill"></div><div id="trGap"></div><div id="trCur"></div><div id="trTicks"></div><div id="needle"></div></div>
+      <div class="bar-row">
+        <div id="track"><div id="trFill"></div><div id="trGap"></div><div id="trCur"></div><div id="trTicks"></div><div id="needle"></div></div>
+        <div id="rec" data-s="off" hidden><span class="dot"></span><span id="recTxt">MIC</span><span class="lvl"><i id="lvl"></i></span></div>
+      </div>
     </header>
     <div id="crumb"></div>
     <main id="stage">
@@ -353,15 +389,12 @@ Plain lines work too</pre>
       <div id="toast"></div>
     </main>
   </div>
-  <footer id="strip">
-    <button id="bBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-    <div id="count"></div>
-    <button id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </footer>
   <div id="sheet"><div class="panel">
+    <div id="mCount"></div>
     <button class="btn full" id="mPause">Pause</button>
-    <button class="btn" id="mSmaller">Text A&minus;</button>
-    <button class="btn" id="mBigger">Text A+</button>
+    <div class="szrow"><span>Focus text<small id="mFsVal"></small></span><button class="btn" id="mSmaller" aria-label="Focus text smaller">A&minus;</button><button class="btn" id="mBigger" aria-label="Focus text larger">A+</button></div>
+    <div class="szrow"><span>Other text<small id="mFs2Val"></small></span><button class="btn" id="mSmaller2" aria-label="Other text smaller">A&minus;</button><button class="btn" id="mBigger2" aria-label="Other text larger">A+</button></div>
+    <div class="szrow"><span>Upcoming<small id="mUpVal"></small></span><button class="btn" id="mDimmer" aria-label="Upcoming text dimmer">&minus;</button><button class="btn" id="mBrighter" aria-label="Upcoming text brighter">+</button></div>
     <button class="btn full" id="mFull">Toggle full screen</button>
     <button class="btn danger" id="mFinish">Finish talk</button>
     <button class="btn primary" id="mClose">Back to talk</button>
@@ -464,11 +497,18 @@ function buildPlan(text,T){
   return {root,nodes,start,T,note,sections,lead:only};
 }
 const span=(p,n)=>p.start[n.end+1]-p.start[n.idx];
-function pace(t,s,e,T){
+/* How the clock compares with the plan for the step in focus. d>0: ahead by d seconds; d<0: behind.
+   Inside the step's planned window, give or take a small tolerance, is on track. Past that, being ahead or behind is
+   acceptable while it stays inside the leeway, which starts at one minute and grows steadily through the plan to
+   U seconds early and O seconds late at the end. A leeway set below a minute is that amount throughout, so zero
+   means no leeway at all. Outside the leeway is 'early' or 'late'. */
+function pace(t,s,e,T,U=120,O=120){
   let d=0;if(t<s)d=s-t;else if(t>e)d=e-t;
   const tol=Math.min(30,Math.max(8,T*.015));
+  const room=(A,f)=>{const b=Math.min(A,60);return b+(A-b)*Math.max(0,Math.min(1,f))};
   let st='ok';
-  if(d>tol)st='ahead';else if(d<-tol)st=-d>Math.max(60,T*.1)?'late':'behind';
+  if(d>tol)st=d>room(U,s/T)?'early':'ahead';
+  else if(d<-tol)st=-d>room(O,e/T)?'late':'behind';
   return {d,st};
 }
 
@@ -649,11 +689,23 @@ const EXAMPLE=`# Why sleep matters
 - Recap the three ideas
 - One thing to try tonight
 - Thank you, questions`;
-const el={notes:$('#notes'),mins:$('#mins'),fs:$('#fs'),recOn:$('#recOn')};
+const el={notes:$('#notes'),mins:$('#mins'),under:$('#under'),over:$('#over'),fs:$('#fs'),fs2:$('#fs2'),up:$('#up'),recOn:$('#recOn')};
 let plan=null;
 const targetSec=()=>Math.max(60,Math.round((parseFloat(el.mins.value)||20)*60));
-function setFs(px){px=Math.max(20,Math.min(64,px));document.documentElement.style.setProperty('--fs',px+'px');
-  el.fs.value=px;$('#fsVal').textContent=px+' px';$('#sample').style.fontSize=px+'px';store.set('fs',px);return px}
+const underSec=()=>Math.min(targetSec(),Math.max(0,Math.round((parseFloat(el.under.value)||0)*60)));
+const overSec=()=>Math.max(0,Math.round((parseFloat(el.over.value)||0)*60));
+/* Two text sizes: the step in focus, and every other step. The others can never be larger than the focus text. */
+function showSizes(){
+  const f=+el.fs.value,o=Math.min(+el.fs2.value,f);el.fs2.value=o;
+  document.documentElement.style.setProperty('--fs',f+'px');document.documentElement.style.setProperty('--k',(o/f).toFixed(4));
+  $('#fsVal').textContent=f+' px';$('#fs2Val').textContent=o+' px';$('#mFsVal').textContent=f;$('#mFs2Val').textContent=o;
+  $('#sample1').style.fontSize=f+'px';$('#sample2').style.fontSize=o+'px';store.set('fs',f);store.set('fs2',o);
+}
+/* How bright the steps still to come are, as a percentage of the step in focus. Steps already done stay faint. */
+function setUp(v){v=Math.max(30,Math.min(100,Math.round(v/5)*5))||70;el.up.value=v;document.documentElement.style.setProperty('--up',v/100);
+  $('#upVal').textContent=v+'%';$('#mUpVal').textContent=v+'%';store.set('up',v)}
+function setFs(px){el.fs.value=Math.max(20,Math.min(64,px));showSizes()}
+function setFs2(px){el.fs2.value=Math.max(12,Math.min(48,+el.fs.value,px));showSizes()}
 function refreshPlan(){
   const T=targetSec();plan=buildPlan(el.notes.value,T);
   const n=plan.nodes.length;
@@ -670,6 +722,9 @@ function refreshPlan(){
   }
   $('#planNote').hidden=!plan.note;$('#planNote').textContent=plan.note;
   document.querySelectorAll('#minChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.m*60===T));
+  const U=underSec(),O=overSec();
+  $('#rangeTxt').textContent=U||O?`Finishing between ${fmt(T-U)} and ${fmt(T+O)} is fine.`+(U>60||O>60?' During the talk the leeway starts at 1:00 and grows to the full amount by the end.':'')
+    :'No leeway: any drift from the plan shows as outside your range.';
 }
 let saveT;
 el.notes.addEventListener('input',()=>{clearTimeout(saveT);saveT=setTimeout(()=>{store.set('notes',el.notes.value);refreshPlan()},200)});
@@ -686,9 +741,14 @@ const setMins=m=>{m=Math.max(1,Math.min(600,m));el.mins.value=m;store.set('mins'
 $('#bMinus').onclick=()=>setMins(Math.ceil((parseFloat(el.mins.value)||20)-1));
 $('#bPlus').onclick=()=>setMins(Math.floor((parseFloat(el.mins.value)||20)+1));
 el.mins.onchange=()=>setMins(parseFloat(el.mins.value)||20);
+const setRange=(k,m)=>{m=Math.max(0,Math.min(120,Math.round(m*2)/2))||0;el[k].value=m;store.set(k,m);refreshPlan()};
+for(const [k,a,b] of [['under','#uMinus','#uPlus'],['over','#oMinus','#oPlus']]){
+  $(a).onclick=()=>setRange(k,(parseFloat(el[k].value)||0)-.5);$(b).onclick=()=>setRange(k,(parseFloat(el[k].value)||0)+.5);
+  el[k].onchange=()=>setRange(k,parseFloat(el[k].value)||0);
+}
 $('#minChips').innerHTML=[5,10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m}</button>`).join('');
 $('#minChips').onclick=e=>{const m=e.target.dataset.m;if(m)setMins(+m)};
-el.fs.oninput=()=>setFs(+el.fs.value);
+el.fs.oninput=()=>setFs(+el.fs.value);el.fs2.oninput=()=>setFs2(+el.fs2.value);el.up.oninput=()=>setUp(+el.up.value);
 el.recOn.onchange=()=>store.set('rec',el.recOn.checked);
 
 async function refreshRecs(){
@@ -729,8 +789,8 @@ function refreshChecks(offline){
 }
 
 /* ================= present ================= */
-const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:0,page:0,enter:0,spent:[],els:[],plan:null};
-const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl')};
+const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:[],els:[],plan:null};
+const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl'),pause:$('#bPause')};
 const elapsed=()=>S.acc+(S.running?(Date.now()-S.resumeAt)/1000:0);
 let wake=null,tickT=null,meterT=null,lastNav=0,toastT=null;
 async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch{}}
@@ -745,19 +805,19 @@ async function enterPresent(live){
   refreshPlan();
   if(!plan.nodes.length){flash($('#bPresent'),'Add some notes first');return}
   S.wantFull=true;goFull();                   // must run inside the tap
-  Rec.talk=S.talk=live?.talk||Date.now();
-  Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:0,page:0,enter:0,spent:plan.nodes.map(()=>0)});
+  Rec.talk=S.talk=live?.talk||Date.now();S.U=underSec();S.O=overSec();
+  Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:plan.nodes.map(()=>0)});
   P.scroll.innerHTML='';
-  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML=inline(n.text);P.scroll.appendChild(d);return d});
+  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML='<div class="t">'+inline(n.text)+'</div>';P.scroll.appendChild(d);return d});
   $('#trTicks').innerHTML=plan.sections.slice(plan.lead?0:1).map(s=>`<i style="left:${(plan.start[s.idx]/plan.T*100).toFixed(3)}%"></i>`).join('');
-  screen('present');history.pushState({present:1},'');
+  screen('present');history.pushState({present:1},'');relayout(0);
   let micMsg='Recording is off.';
   if(el.recOn.checked){
     try{await Rec.prepare();micMsg='Timer and recording begin. Check the mic bar moves when you speak.'}
     catch(e){micMsg='No microphone ('+(e.name==='NotAllowedError'?'permission denied':e.message||e.name)+') \u2014 not recording.';Rec.state='off'}
   }
   if(live){
-    Object.assign(S,{started:true,acc:live.acc,resumeAt:live.resumeAt,running:live.running,idx:Math.min(live.idx,plan.nodes.length-1)});
+    Object.assign(S,{started:true,acc:live.acc,resumeAt:live.resumeAt,running:live.running});
     if(live.spent?.length===S.spent.length)S.spent=live.spent;
     S.enter=elapsed();
     if(!S.running){S.paused=true}
@@ -765,7 +825,7 @@ async function enterPresent(live){
   }
   $('#ready').hidden=S.started;$('#readyTxt').textContent=micMsg;$('#paused').hidden=!S.paused;
   P.rec.hidden=Rec.state==='off';
-  keepAwake();renderStep(false);tick();
+  keepAwake();relayout(live?live.idx:0);tick();
   clearInterval(tickT);tickT=setInterval(tick,250);
   clearInterval(meterT);meterT=setInterval(()=>{if(Rec.an)P.lvl.style.width=(Rec.level()*100).toFixed(0)+'%'},100);
 }
@@ -774,7 +834,7 @@ function startTalk(){
   if(Rec.state==='armed')Rec.start();
   $('#ready').hidden=true;navigator.vibrate?.(30);persist();tick();
 }
-function commitSpent(){const t=elapsed();S.spent[S.idx]+=t-S.enter;S.enter=t}
+function commitSpent(){const t=elapsed();if(S.idx>=0)S.spent[S.idx]+=t-S.enter;S.enter=t}
 function setPaused(p){
   if(!S.started||p===S.paused)return;
   if(p){S.acc=elapsed();S.running=false;Rec.pause()}else{S.resumeAt=Date.now();S.running=true;Rec.resume()}
@@ -785,21 +845,68 @@ function go(d){
   if(S.wantFull&&!isFull())goFull();        // a stray back-swipe or permission prompt dropped full screen
   if(!S.started){if(d>0)startTalk();return}
   if(S.paused){setPaused(false);return}
-  const cur=S.els[S.idx],h=P.stage.clientHeight,room=h-anchor()-20;
-  if(d>0&&cur.offsetHeight-S.page>room){S.page+=Math.round(room*.8);layout(true);navigator.vibrate?.(10);return}
-  if(d<0&&S.page>0){S.page=Math.max(0,S.page-Math.round(room*.8));layout(true);return}
-  const n=S.idx+d;
-  if(n<0)return;
-  if(n>=S.els.length){toast('End of notes \u2014 open the menu to finish');return}
-  commitSpent();S.idx=n;S.page=0;navigator.vibrate?.(d>0?10:[8,50,8]);renderStep(true);persist();tick();
+  const to=d>0?nextStop(V.target):prevStop(V.target);
+  if(to==null){if(d>0)toast('End of notes \u2014 open the menu to finish');return}
+  navigator.vibrate?.(d>0?10:[8,50,8]);animateTo(to,70);
 }
-const anchor=()=>Math.round(P.stage.clientHeight*.17);
-function layout(anim){
-  const y=S.els[S.idx].offsetTop-anchor()+S.page;
-  P.scroll.style.transition=anim?'':'none';
-  P.scroll.style.transform=`translate3d(0,${-y}px,0)`;
+
+/* The outline scrolls like a page. V.q is the scroll position in pixels, counted as if every step were shown at
+   full size, so step i starts at V.P[i]. The step at the focus line is drawn large; as it travels up past the line
+   it shrinks, in step with the finger from the first pixel, while the next one grows. Only a step taller than the
+   screen stays large until its last stretch, so that it can be read through. Every step's text is laid out once at full size and only scaled,
+   so its line breaks never change, and each step's height is its full height times its scale. */
+const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100,k:.6};
+const clampQ=q=>Math.max(0,Math.min(V.max,q));
+const zone=i=>V.H[i]>V.room?Math.min(V.zmax,V.H[i]):V.H[i];      // the stretch of a step's travel over which it hands over to the next
+function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
+function measure(){
+  const n=S.els.length;
+  for(const k of [V.i,V.i+1])S.els[k]?.style.removeProperty('--a');
+  V.H=S.els.map(e=>e.firstChild.offsetHeight);            // every step's height at full size (scaling does not change it)
+  S.els.forEach((e,i)=>e.style.setProperty('--h',V.H[i]));
+  V.P=[0];for(const h of V.H)V.P.push(V.P[V.P.length-1]+h);
+  const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.085);V.room=sh-V.anchor-20;
+  V.zmax=(+el.fs.value||32)*3.2;V.k=Math.min(1,+el.fs2.value/+el.fs.value)||.6;
+  V.max=V.P[n-1]+Math.max(0,V.H[n-1]-V.room);V.i=-1;
 }
-function renderStep(anim){
+function relayout(idx){measure();jump(V.P[Math.max(0,Math.min(idx,S.els.length-1))])}
+function jump(q){cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(q);render()}
+function render(){
+  const n=S.els.length,q=V.q=clampQ(V.q),i=indexAt(q),r=V.P[i+1]-q;        // r: how far the next step's top is below the focus line
+  const t=i<n-1?Math.max(0,Math.min(1,1-r/zone(i))):0;
+  if(V.i!==i){for(const k of [V.i,V.i+1])if(k!==i&&k!==i+1)S.els[k]?.style.removeProperty('--a');V.i=i}
+  const a=+(1-t).toFixed(3);
+  S.els[i].style.setProperty('--a',a);S.els[i+1]?.style.setProperty('--a',+(1-a).toFixed(3));
+  const idx=t<.5?i:i+1;if(idx!==S.idx)setIdx(idx);
+  const y=V.k*V.P[i]+V.H[i]*(V.k+(1-V.k)*a)-V.anchor-r;       // steps above are all small; this one is at scale a
+  P.scroll.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;
+}
+function animateTo(q,tau){V.target=clampQ(q);V.tau=tau;if(!V.raf){V.last=performance.now();V.raf=requestAnimationFrame(glide)}}
+function glide(now){
+  const dt=Math.min(50,Math.max(1,now-V.last)),d=V.target-V.q;V.last=now;
+  if(Math.abs(d)<.5){V.q=V.target;V.raf=0;render();persist();return}
+  V.q+=d*(1-Math.exp(-dt/V.tau));render();V.raf=requestAnimationFrame(glide);
+}
+/* Where a scroll comes to rest: on a step, except inside a step taller than the screen, which can rest anywhere. */
+function restAt(q){
+  q=clampQ(q);const n=V.H.length,i=indexAt(q),h=V.H[i],off=q-V.P[i];
+  if(i===n-1)return h>V.room?q:V.P[i];
+  if(h<=V.room)return off>h/2?V.P[i+1]:V.P[i];
+  const z=zone(i),edge=V.P[i+1]-z;
+  return q<=edge?q:(V.P[i+1]-q<z/2?V.P[i+1]:edge);
+}
+function nextStop(q){
+  const n=V.H.length,i=indexAt(q),r=V.P[i+1]-q;
+  if(V.H[i]>V.room&&r>V.room+8)return Math.min(q+V.room*.8,i<n-1?V.P[i+1]-zone(i):V.max);   // page down a long step
+  return i<n-1?V.P[i+1]:null;
+}
+function prevStop(q){
+  const i=indexAt(q);
+  if(q-V.P[i]>4)return V.H[i]>V.room?Math.max(V.P[i],q-V.room*.8):V.P[i];
+  return i>0?V.P[i-1]:null;
+}
+function setIdx(idx){commitSpent();S.idx=idx;paint();tick()}
+function paint(){
   const nodes=S.plan.nodes,cur=nodes[S.idx],path=[];
   for(let p=cur.parent;p&&p.parent;p=p.parent)path.unshift(p);
   const on=new Set(path.map(p=>p.idx));
@@ -809,28 +916,27 @@ function renderStep(anim){
   const names=path.filter(p=>p!==S.plan.lead).map(p=>plain(p.text)),cr=$('#crumb');
   cr.textContent=names.join('  \u203A  ');
   while(names.length>1&&cr.scrollWidth>cr.clientWidth){names.shift();cr.textContent='\u2026  \u203A  '+names.join('  \u203A  ')}
-  $('#count').innerHTML=`<b>${S.idx+1} / ${nodes.length}</b>${S.idx===nodes.length-1?'last step':''}`;
-  layout(anim);
 }
 function tick(){
-  if(!S.on)return;
+  if(!S.on||S.idx<0)return;
   const p=S.plan,T=p.T,t=elapsed(),s=p.start[S.idx],e=p.start[S.idx+1],pc=v=>(Math.max(0,Math.min(1,v/T))*100).toFixed(2)+'%';
-  P.el.textContent=fmt(t);P.el.classList.toggle('over',t>T);
-  P.left.textContent=t>T?'over '+fmt(t-T):fmt(T-t)+' left';
+  P.el.textContent=fmt(t);P.left.textContent=t>T?'(+'+fmt(t-T)+')':'('+fmt(T-t)+')';
+  for(const x of [P.el,P.left]){x.classList.toggle('past',t>T&&t<=T+S.O);x.classList.toggle('over',t>T+S.O)}      // amber past the target, red past the allowance
+  P.pause.disabled=!S.started;P.pause.classList.toggle('on',S.paused);P.pause.setAttribute('aria-label',S.paused?'Resume':'Pause');
   let st='ready',txt='Ready';
   if(S.paused){st='paused';txt='Paused'}
   else if(S.started){
-    const r=pace(t,s,e,T);st=r.st;
-    txt=st==='ok'?'On track':st==='ahead'?fmt(r.d)+' ahead':fmt(-r.d)+' behind';
-    if(t>T&&S.idx===p.nodes.length-1){st='late';txt=fmt(t-T)+' over'}
+    const r=pace(t,s,e,T,S.U,S.O);st=r.st;
+    txt=st==='ok'?'On track':r.d>0?fmt(r.d)+' ahead':fmt(-r.d)+' behind';
+    if(t>T&&S.idx===p.nodes.length-1){st=t-T>S.O?'late':'behind';txt=fmt(t-T)+' over'}
   }
   P.pill.dataset.s=st;P.pill.textContent=txt;
   P.fill.style.width=pc(s);P.cur.style.left=pc(s);P.cur.style.width=pc(e-s);P.needle.style.left=pc(t);
-  if(t<s){P.gap.className=st==='ahead'?'ahead':'';P.gap.style.left=pc(t);P.gap.style.width=pc(s-t)}
+  if(t<s){P.gap.className=st==='ahead'?'ahead':st==='early'?'late':'';P.gap.style.left=pc(t);P.gap.style.width=pc(s-t)}
   else if(t>e){P.gap.className=st==='late'?'late':'behind';P.gap.style.left=pc(e);P.gap.style.width=pc(Math.min(t,T)-e)}
   else{P.gap.className='';P.gap.style.width='0'}
   const rs=Rec.muted&&Rec.state==='rec'?'error':Rec.state;P.rec.dataset.s=rs;
-  $('#recTxt').textContent=Rec.muted&&rs==='error'?'MIC MUTED':rs==='rec'?'REC':rs==='paused'?'REC PAUSED':rs==='error'?'REC FAILED':'MIC';
+  $('#recTxt').textContent=Rec.muted&&rs==='error'?'MIC MUTED':rs==='rec'?'REC':rs==='paused'?'PAUSED':rs==='error'?'REC FAILED':'MIC';
 }
 async function finishTalk(){
   if(!S.started){leavePresent();Rec.release();screen('home');refreshRecs();return}
@@ -838,7 +944,7 @@ async function finishTalk(){
   const p=S.plan,spent=S.spent,rows=[],sumOf=(a,b)=>{let x=0;for(let i=a;i<=b;i++)x+=spent[i];return x};
   if(p.lead)rows.push([p.lead.text,p.lead.own,spent[p.lead.idx]]);
   p.sections.forEach(s=>rows.push([s.text,span(p,s),sumOf(s.idx,s.end)]));
-  const sum={talk:S.talk,at:Date.now(),total:S.acc,T:p.T,rows,rec:Rec.state!=='off'};
+  const sum={talk:S.talk,at:Date.now(),total:S.acc,T:p.T,U:S.U,O:S.O,rows,rec:Rec.state!=='off'};
   leavePresent();store.del('live');Talks.put(sum);
   showSummary(sum,true);
   loadSummaryRec(sum,await Rec.stop());
@@ -851,10 +957,11 @@ function showSummary(sum,fresh){
     const au=$('#sumAudio');if(au.src){URL.revokeObjectURL(au.src);au.removeAttribute('src');au.load()}
     screen('home');refreshRecs()});
   if(none)sum={...sum,total:0,T:0,rows:[]};
-  $('#sumTotal').textContent=fmt(sum.total);$('#sumTarget').textContent='target '+fmt(sum.T);
-  const d=sum.total-sum.T,dl=$('#sumDelta');
-  dl.textContent=Math.abs(d)<5?'Right on target':d>0?fmt(d)+' over target':fmt(-d)+' under target';
-  dl.style.color=Math.abs(d)<Math.max(15,sum.T*.03)?'var(--ok)':d>0?'var(--behind)':'var(--ahead)';
+  const ranged=sum.U!=null&&sum.O!=null&&!none;                     // talks from before there was a range have none
+  $('#sumTotal').textContent=fmt(sum.total);$('#sumTarget').textContent='target '+fmt(sum.T)+(ranged&&(sum.U||sum.O)?` (${fmt(sum.T-sum.U)} to ${fmt(sum.T+sum.O)} is fine)`:'');
+  const d=sum.total-sum.T,dl=$('#sumDelta'),near=Math.abs(d)<5,inside=ranged&&d<=sum.O&&-d<=sum.U;
+  dl.textContent=(near?'Right on target':d>0?fmt(d)+' over target':fmt(-d)+' under target')+(near||!ranged?'':inside?', inside your range':', outside your range');
+  dl.style.color=ranged?(near||inside?'var(--ok)':'var(--late)'):Math.abs(d)<Math.max(15,sum.T*.03)?'var(--ok)':d>0?'var(--behind)':'var(--ahead)';
   $('#sumTable').innerHTML='<tr><th>Section</th><th>Plan</th><th>Actual</th><th>Diff</th></tr>'+sum.rows.map(([n,pl,ac])=>{
     const x=ac-pl,c=Math.abs(x)<10?'':x>0?'over':'under';
     return `<tr><td>${inline(n)}</td><td>${fmt(pl)}</td><td>${fmt(ac)}</td><td class="${c}">${x>=0?'+':'\u2212'}${fmt(Math.abs(x))}</td></tr>`}).join('');
@@ -886,17 +993,51 @@ async function loadSummaryRec(sum,mem){
 function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}clearInterval(tickT);clearInterval(meterT);$('#sheet').classList.remove('on');try{wake?.release()}catch{}wake=null;exitFull()}
 
 /* ---- present input ---- */
-$('#tap').addEventListener('click',()=>go(1));
-$('#bBack').addEventListener('click',()=>go(-1));
+{const tap=$('#tap');let g=null,wheelT=0;
+  tap.addEventListener('pointerdown',e=>{
+    if(e.button||g||e.target.closest('#hud'))return;                   // the top bar is not a tap area: only its two buttons do anything
+    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]]};
+    if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
+    try{tap.setPointerCapture(e.pointerId)}catch{}
+  });
+  tap.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const dy=e.clientY-g.y0;
+    if(!g.moved){if(Math.abs(dy)<10)return;g.moved=true;g.y0+=Math.sign(dy)*10}
+    g.pts.push([e.timeStamp,e.clientY]);while(g.pts.length>2&&e.timeStamp-g.pts[0][0]>120)g.pts.shift();
+    V.q=V.target=clampQ(g.q0-(e.clientY-g.y0));render();
+  });
+  const end=e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const h=g;g=null;
+    if(!h.moved){
+      if(h.caught||e.type==='pointercancel')animateTo(restAt(V.q),70);
+      else if(e.timeStamp-h.t0<700)go(S.started&&!S.paused&&h.y0<innerHeight/3?-1:1);
+      return;
+    }
+    const pts=h.pts.filter(p=>e.timeStamp-p[0]<=120);                                  // a finger that paused before lifting is not a flick
+    const a=pts[0],b=pts[pts.length-1],v=pts.length>1&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;   // px per ms; up is negative
+    const fling=Math.abs(v)>.25&&e.type!=='pointercancel';
+    animateTo(restAt(V.q-(fling?v*300:0)),fling?200:90);
+  };
+  tap.addEventListener('pointerup',end);tap.addEventListener('pointercancel',end);
+  tap.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(V.q+e.deltaY);render();
+    clearTimeout(wheelT);wheelT=setTimeout(()=>animateTo(restAt(V.q),90),140)},{passive:false});
+}
 const sheet=$('#sheet');
 function openMenu(){$('#mPause').textContent=S.paused?'Resume timer':'Pause timer'+(Rec.state==='rec'?' and recording':'');$('#mPause').disabled=!S.started;
+  $('#mCount').textContent='Step '+(S.idx+1)+' of '+S.plan.nodes.length;
   $('#mFinish').textContent=S.started?'Finish talk':'Exit';delete $('#mFinish').dataset.armed;sheet.classList.add('on')}
 $('#bMenu').addEventListener('click',openMenu);
+$('#bPause').addEventListener('click',()=>{navigator.vibrate?.(S.paused?10:[8,50,8]);setPaused(!S.paused)});
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
 $('#mClose').onclick=()=>sheet.classList.remove('on');
 $('#mPause').onclick=()=>{setPaused(!S.paused);sheet.classList.remove('on')};
-$('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);layout(false)};
-$('#mBigger').onclick=()=>{setFs(+el.fs.value+2);layout(false)};
+$('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);relayout(S.idx)};
+$('#mBigger').onclick=()=>{setFs(+el.fs.value+2);relayout(S.idx)};
+$('#mSmaller2').onclick=()=>{setFs2(+el.fs2.value-2);relayout(S.idx)};
+$('#mBigger2').onclick=()=>{setFs2(+el.fs2.value+2);relayout(S.idx)};
+$('#mDimmer').onclick=()=>setUp(+el.up.value-10);$('#mBrighter').onclick=()=>setUp(+el.up.value+10);
 $('#mFull').onclick=()=>{if(isFull()){S.wantFull=false;exitFull()}else{S.wantFull=true;goFull()}};
 $('#mFinish').onclick=function(){S.started?twoTap(this,'Tap again to finish',finishTalk):finishTalk()};
 $('#bDone').onclick=()=>{recLoad++;screen('home');refreshRecs()};
@@ -908,15 +1049,15 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('popstate',()=>{if(S.on){history.pushState({present:1},'');openMenu()}});
 addEventListener('beforeunload',e=>{if(S.on&&S.started){persist();e.preventDefault();e.returnValue=''}});
-addEventListener('resize',()=>{if(S.on)layout(false)});
+addEventListener('resize',()=>{if(S.on)relayout(S.idx)});
 document.addEventListener('visibilitychange',()=>{if(S.on&&document.visibilityState==='visible'){keepAwake();tick()}else if(S.on){persist();try{if(Rec.rec?.state==='recording')Rec.rec.requestData()}catch{}}});
 $('#bPresent').onclick=()=>enterPresent(null);
 
 /* ================= boot ================= */
 el.notes.value=store.get('notes','');
-el.mins.value=store.get('mins',20);
+el.mins.value=store.get('mins',20);el.under.value=store.get('under',2);el.over.value=store.get('over',2);
 el.recOn.checked=store.get('rec',true);
-setFs(store.get('fs',32));
+{const f=store.get('fs',32);el.fs.value=f;el.fs2.value=store.get('fs2',Math.round(f*.6));setFs(+el.fs.value);setUp(store.get('up',70))}
 {const old=store.get('last',null);if(old){Talks.put(old);store.del('last')}}      // results saved by an earlier version
 refreshChecks(null);refreshPlan();refreshRecs();
 const live=store.get('live',null);
@@ -930,7 +1071,7 @@ if(live&&el.notes.value.trim()&&Date.now()-live.at<6*3600e3){
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>refreshChecks(true)).catch(()=>refreshChecks(false));
 }
-window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles,Talks};
+window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles,Talks,V};
 })();
 </script>
 </body>
