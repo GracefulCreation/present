@@ -159,14 +159,17 @@ audio{width:100%;margin:6px 0 12px}
 #stage::before{top:0;background:linear-gradient(to bottom,#000,transparent)}
 #stage::after{bottom:0;background:linear-gradient(to top,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
-#scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);transition:transform .32s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.n{position:relative;padding:.3em 18px .3em calc(20px + var(--d)*15px);font-size:calc(var(--fs)*.6);line-height:1.22;opacity:.42;overflow-wrap:anywhere;transition:opacity .25s,color .25s}
+#scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
+.n{--a:0;--o:.42;position:relative;padding:calc((.3 + .12*var(--a))*1em) 18px calc((.3 + .12*var(--a))*1em) calc(20px + var(--d)*15px);
+  font-size:calc(var(--fs)*(.6 + .4*var(--a)));line-height:calc(1.22 - .06*var(--a));opacity:calc(var(--o) + (1 - var(--o))*var(--a));
+  overflow-wrap:anywhere;transition:color .25s}
+.n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:.42em;bottom:.42em;width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
 .n.h{font-weight:750}
-.n.done{opacity:.2}
-.n.kid{opacity:.72}
-.n.path{opacity:.95;color:var(--accent)}
-.n.cur{opacity:1;font-size:var(--fs);font-weight:680;padding-top:.42em;padding-bottom:.42em;line-height:1.16}
-.n.cur::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:.42em;bottom:.42em;width:5px;border-radius:3px;background:var(--accent)}
+.n.done{--o:.2}
+.n.kid{--o:.72}
+.n.path{--o:.95;color:var(--accent)}
+.n.cur{font-weight:680}
+.measure .n{--a:1;font-weight:680}
 .n strong{color:#ffe08a;font-weight:inherit}
 .n.cur strong{font-weight:800}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
@@ -231,8 +234,10 @@ audio{width:100%;margin:6px 0 12px}
     <h3>Moving through the talk</h3>
     <ul>
       <li><b>Tap anywhere above the bottom strip</b> to go to the next step. <b>Back</b>, bottom left, goes to the previous one.</li>
+      <li><b>Or scroll.</b> Drag or flick up and down, as on any page, to move through several steps at once. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus.</li>
       <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; brighter lines below are its sub-points; faint lines are done or still to come.</li>
-      <li>If a note is too long for the screen, tapping scrolls it down first and only then moves on.</li>
+      <li>If a note is too long for the screen, tapping scrolls it down first and only then moves on. You can also drag it and stop anywhere inside it.</li>
+      <li>The pace bar follows whichever step is in focus, so scrolling ahead to look at something will briefly show you as ahead.</li>
       <li>A short vibration confirms each tap (a double one for Back). A Bluetooth clicker or keyboard also works: arrows, Page Up/Down, Space.</li>
     </ul>
     <h3>Reading the pace bar</h3>
@@ -729,7 +734,7 @@ function refreshChecks(offline){
 }
 
 /* ================= present ================= */
-const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:0,page:0,enter:0,spent:[],els:[],plan:null};
+const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:[],els:[],plan:null};
 const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl')};
 const elapsed=()=>S.acc+(S.running?(Date.now()-S.resumeAt)/1000:0);
 let wake=null,tickT=null,meterT=null,lastNav=0,toastT=null;
@@ -746,18 +751,18 @@ async function enterPresent(live){
   if(!plan.nodes.length){flash($('#bPresent'),'Add some notes first');return}
   S.wantFull=true;goFull();                   // must run inside the tap
   Rec.talk=S.talk=live?.talk||Date.now();
-  Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:0,page:0,enter:0,spent:plan.nodes.map(()=>0)});
+  Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:plan.nodes.map(()=>0)});
   P.scroll.innerHTML='';
   S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML=inline(n.text);P.scroll.appendChild(d);return d});
   $('#trTicks').innerHTML=plan.sections.slice(plan.lead?0:1).map(s=>`<i style="left:${(plan.start[s.idx]/plan.T*100).toFixed(3)}%"></i>`).join('');
-  screen('present');history.pushState({present:1},'');
+  screen('present');history.pushState({present:1},'');relayout(0);
   let micMsg='Recording is off.';
   if(el.recOn.checked){
     try{await Rec.prepare();micMsg='Timer and recording begin. Check the mic bar moves when you speak.'}
     catch(e){micMsg='No microphone ('+(e.name==='NotAllowedError'?'permission denied':e.message||e.name)+') \u2014 not recording.';Rec.state='off'}
   }
   if(live){
-    Object.assign(S,{started:true,acc:live.acc,resumeAt:live.resumeAt,running:live.running,idx:Math.min(live.idx,plan.nodes.length-1)});
+    Object.assign(S,{started:true,acc:live.acc,resumeAt:live.resumeAt,running:live.running});
     if(live.spent?.length===S.spent.length)S.spent=live.spent;
     S.enter=elapsed();
     if(!S.running){S.paused=true}
@@ -765,7 +770,7 @@ async function enterPresent(live){
   }
   $('#ready').hidden=S.started;$('#readyTxt').textContent=micMsg;$('#paused').hidden=!S.paused;
   P.rec.hidden=Rec.state==='off';
-  keepAwake();renderStep(false);tick();
+  keepAwake();relayout(live?live.idx:0);tick();
   clearInterval(tickT);tickT=setInterval(tick,250);
   clearInterval(meterT);meterT=setInterval(()=>{if(Rec.an)P.lvl.style.width=(Rec.level()*100).toFixed(0)+'%'},100);
 }
@@ -774,7 +779,7 @@ function startTalk(){
   if(Rec.state==='armed')Rec.start();
   $('#ready').hidden=true;navigator.vibrate?.(30);persist();tick();
 }
-function commitSpent(){const t=elapsed();S.spent[S.idx]+=t-S.enter;S.enter=t}
+function commitSpent(){const t=elapsed();if(S.idx>=0)S.spent[S.idx]+=t-S.enter;S.enter=t}
 function setPaused(p){
   if(!S.started||p===S.paused)return;
   if(p){S.acc=elapsed();S.running=false;Rec.pause()}else{S.resumeAt=Date.now();S.running=true;Rec.resume()}
@@ -785,21 +790,65 @@ function go(d){
   if(S.wantFull&&!isFull())goFull();        // a stray back-swipe or permission prompt dropped full screen
   if(!S.started){if(d>0)startTalk();return}
   if(S.paused){setPaused(false);return}
-  const cur=S.els[S.idx],h=P.stage.clientHeight,room=h-anchor()-20;
-  if(d>0&&cur.offsetHeight-S.page>room){S.page+=Math.round(room*.8);layout(true);navigator.vibrate?.(10);return}
-  if(d<0&&S.page>0){S.page=Math.max(0,S.page-Math.round(room*.8));layout(true);return}
-  const n=S.idx+d;
-  if(n<0)return;
-  if(n>=S.els.length){toast('End of notes \u2014 open the menu to finish');return}
-  commitSpent();S.idx=n;S.page=0;navigator.vibrate?.(d>0?10:[8,50,8]);renderStep(true);persist();tick();
+  const to=d>0?nextStop(V.target):prevStop(V.target);
+  if(to==null){if(d>0)toast('End of notes \u2014 open the menu to finish');return}
+  navigator.vibrate?.(d>0?10:[8,50,8]);animateTo(to,70);
 }
-const anchor=()=>Math.round(P.stage.clientHeight*.17);
-function layout(anim){
-  const y=S.els[S.idx].offsetTop-anchor()+S.page;
-  P.scroll.style.transition=anim?'':'none';
-  P.scroll.style.transform=`translate3d(0,${-y}px,0)`;
+
+/* The outline scrolls like a page. V.q is the scroll position in pixels, counted as if every step were shown at
+   full size, so step i starts at V.P[i]. The step at the focus line is drawn large; over the last stretch of its
+   travel it shrinks while the next one grows. Positions are set with a transform, so resizing never makes it jump. */
+const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100};
+const clampQ=q=>Math.max(0,Math.min(V.max,q));
+function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
+function measure(){
+  const n=S.els.length;
+  for(const k of [V.i,V.i+1])S.els[k]?.style.removeProperty('--a');
+  P.scroll.classList.add('measure');
+  V.H=S.els.map(e=>e.getBoundingClientRect().height);     // every step's height at full size
+  P.scroll.classList.remove('measure');
+  V.P=[0];for(const h of V.H)V.P.push(V.P[V.P.length-1]+h);
+  const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.17);V.room=sh-V.anchor-20;
+  V.zmax=(+el.fs.value||32)*3.2;
+  V.max=V.P[n-1]+Math.max(0,V.H[n-1]-V.room);V.i=-1;
 }
-function renderStep(anim){
+function relayout(idx){measure();jump(V.P[Math.max(0,Math.min(idx,S.els.length-1))])}
+function jump(q){cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(q);render()}
+function render(){
+  const n=S.els.length,q=V.q=clampQ(V.q),i=indexAt(q),r=V.P[i+1]-q;        // r: how far the next step's top is below the focus line
+  let t=i<n-1?Math.max(0,Math.min(1,1-r/Math.min(V.zmax,V.H[i]))):0;t=t*t*(3-2*t);
+  if(V.i!==i){for(const k of [V.i,V.i+1])if(k!==i&&k!==i+1)S.els[k]?.style.removeProperty('--a');V.i=i}
+  S.els[i].style.setProperty('--a',(1-t).toFixed(3));S.els[i+1]?.style.setProperty('--a',t.toFixed(3));
+  const idx=t<.5?i:i+1;if(idx!==S.idx)setIdx(idx);
+  const y=S.els[i].getBoundingClientRect().bottom-P.scroll.getBoundingClientRect().top-V.anchor-r;
+  P.scroll.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;
+}
+function animateTo(q,tau){V.target=clampQ(q);V.tau=tau;if(!V.raf){V.last=performance.now();V.raf=requestAnimationFrame(glide)}}
+function glide(now){
+  const dt=Math.min(50,Math.max(1,now-V.last)),d=V.target-V.q;V.last=now;
+  if(Math.abs(d)<.5){V.q=V.target;V.raf=0;render();persist();return}
+  V.q+=d*(1-Math.exp(-dt/V.tau));render();V.raf=requestAnimationFrame(glide);
+}
+/* Where a scroll comes to rest: on a step, except inside a step taller than the screen, which can rest anywhere. */
+function restAt(q){
+  q=clampQ(q);const n=V.H.length,i=indexAt(q),h=V.H[i],off=q-V.P[i];
+  if(i===n-1)return h>V.room?q:V.P[i];
+  if(h<=V.room)return off>h/2?V.P[i+1]:V.P[i];
+  const z=Math.min(V.zmax,h),edge=V.P[i+1]-z;
+  return q<=edge?q:(V.P[i+1]-q<z/2?V.P[i+1]:edge);
+}
+function nextStop(q){
+  const n=V.H.length,i=indexAt(q),r=V.P[i+1]-q;
+  if(V.H[i]>V.room&&r>V.room+8)return Math.min(q+V.room*.8,i<n-1?V.P[i+1]-Math.min(V.zmax,V.H[i]):V.max);   // page down a long step
+  return i<n-1?V.P[i+1]:null;
+}
+function prevStop(q){
+  const i=indexAt(q);
+  if(q-V.P[i]>4)return V.H[i]>V.room?Math.max(V.P[i],q-V.room*.8):V.P[i];
+  return i>0?V.P[i-1]:null;
+}
+function setIdx(idx){commitSpent();S.idx=idx;paint();tick()}
+function paint(){
   const nodes=S.plan.nodes,cur=nodes[S.idx],path=[];
   for(let p=cur.parent;p&&p.parent;p=p.parent)path.unshift(p);
   const on=new Set(path.map(p=>p.idx));
@@ -810,10 +859,9 @@ function renderStep(anim){
   cr.textContent=names.join('  \u203A  ');
   while(names.length>1&&cr.scrollWidth>cr.clientWidth){names.shift();cr.textContent='\u2026  \u203A  '+names.join('  \u203A  ')}
   $('#count').innerHTML=`<b>${S.idx+1} / ${nodes.length}</b>${S.idx===nodes.length-1?'last step':''}`;
-  layout(anim);
 }
 function tick(){
-  if(!S.on)return;
+  if(!S.on||S.idx<0)return;
   const p=S.plan,T=p.T,t=elapsed(),s=p.start[S.idx],e=p.start[S.idx+1],pc=v=>(Math.max(0,Math.min(1,v/T))*100).toFixed(2)+'%';
   P.el.textContent=fmt(t);P.el.classList.toggle('over',t>T);
   P.left.textContent=t>T?'over '+fmt(t-T):fmt(T-t)+' left';
@@ -886,7 +934,36 @@ async function loadSummaryRec(sum,mem){
 function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}clearInterval(tickT);clearInterval(meterT);$('#sheet').classList.remove('on');try{wake?.release()}catch{}wake=null;exitFull()}
 
 /* ---- present input ---- */
-$('#tap').addEventListener('click',()=>go(1));
+{const tap=$('#tap');let g=null,wheelT=0;
+  tap.addEventListener('pointerdown',e=>{
+    if(e.button||g)return;
+    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]]};
+    if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
+    try{tap.setPointerCapture(e.pointerId)}catch{}
+  });
+  tap.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const dy=e.clientY-g.y0;
+    if(!g.moved){if(Math.abs(dy)<10)return;g.moved=true;g.y0+=Math.sign(dy)*10}
+    g.pts.push([e.timeStamp,e.clientY]);while(g.pts.length>2&&e.timeStamp-g.pts[0][0]>120)g.pts.shift();
+    V.q=V.target=clampQ(g.q0-(e.clientY-g.y0));render();
+  });
+  const end=e=>{
+    if(!g||e.pointerId!==g.id)return;
+    const h=g;g=null;
+    if(!h.moved){
+      if(h.caught||e.type==='pointercancel')animateTo(restAt(V.q),70);
+      else if(e.timeStamp-h.t0<700)go(1);
+      return;
+    }
+    const a=h.pts[0],b=h.pts[h.pts.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;     // px per ms; up is negative
+    const fling=Math.abs(v)>.25&&e.type!=='pointercancel';
+    animateTo(restAt(V.q-(fling?v*300:0)),fling?200:90);
+  };
+  tap.addEventListener('pointerup',end);tap.addEventListener('pointercancel',end);
+  tap.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(V.q+e.deltaY);render();
+    clearTimeout(wheelT);wheelT=setTimeout(()=>animateTo(restAt(V.q),90),140)},{passive:false});
+}
 $('#bBack').addEventListener('click',()=>go(-1));
 const sheet=$('#sheet');
 function openMenu(){$('#mPause').textContent=S.paused?'Resume timer':'Pause timer'+(Rec.state==='rec'?' and recording':'');$('#mPause').disabled=!S.started;
@@ -895,8 +972,8 @@ $('#bMenu').addEventListener('click',openMenu);
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('on')});
 $('#mClose').onclick=()=>sheet.classList.remove('on');
 $('#mPause').onclick=()=>{setPaused(!S.paused);sheet.classList.remove('on')};
-$('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);layout(false)};
-$('#mBigger').onclick=()=>{setFs(+el.fs.value+2);layout(false)};
+$('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);relayout(S.idx)};
+$('#mBigger').onclick=()=>{setFs(+el.fs.value+2);relayout(S.idx)};
 $('#mFull').onclick=()=>{if(isFull()){S.wantFull=false;exitFull()}else{S.wantFull=true;goFull()}};
 $('#mFinish').onclick=function(){S.started?twoTap(this,'Tap again to finish',finishTalk):finishTalk()};
 $('#bDone').onclick=()=>{recLoad++;screen('home');refreshRecs()};
@@ -908,7 +985,7 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('popstate',()=>{if(S.on){history.pushState({present:1},'');openMenu()}});
 addEventListener('beforeunload',e=>{if(S.on&&S.started){persist();e.preventDefault();e.returnValue=''}});
-addEventListener('resize',()=>{if(S.on)layout(false)});
+addEventListener('resize',()=>{if(S.on)relayout(S.idx)});
 document.addEventListener('visibilitychange',()=>{if(S.on&&document.visibilityState==='visible'){keepAwake();tick()}else if(S.on){persist();try{if(Rec.rec?.state==='recording')Rec.rec.requestData()}catch{}}});
 $('#bPresent').onclick=()=>enterPresent(null);
 
@@ -930,7 +1007,7 @@ if(live&&el.notes.value.trim()&&Date.now()-live.at<6*3600e3){
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>refreshChecks(true)).catch(()=>refreshChecks(false));
 }
-window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles,Talks};
+window.__present={parseNotes,buildPlan,pace,S,Rec,DB,WebM,talkFiles,Talks,V};
 })();
 </script>
 </body>
