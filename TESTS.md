@@ -28,6 +28,8 @@ There are two kinds of check:
 | Press **Example** | Notes appear; the Notes heading shows the number of steps, and the plan lists each section with its time |
 | Type, **Paste**, **Open file** (a .txt or .md file) | Each puts text in the notes box; the plan updates |
 | Change the target with −, + and the preset buttons | Planned time per section changes and adds up to the target |
+| Change **Fine to finish early by** and **Fine to run over by** with −, + and by typing | They move in half minutes; the line underneath gives the finishing times that count as fine, such as "between 18:00 and 21:00" |
+| Reload the page | Both leeways are still there |
 | Add a pin such as `[2m]` to a heading | That section is planned at 2:00; the others share what is left |
 | Pin more time than the target allows | A note says the pins were scaled to fit |
 | Move the **Focus text size** and **Other text size** sliders | The two sample lines change size separately; the other text cannot be made larger than the focus text |
@@ -68,11 +70,16 @@ There are two kinds of check:
 
 | Check | Expected |
 | --- | --- |
-| Stay on the first step past its planned time | Label goes from on track to **behind** (amber), then red when more than a minute or 10% of the talk behind |
-| Tap ahead quickly | Label shows **ahead** with a blue gap between the needle and the white block |
+| Look at the bar | The solid white block with the pointer above it is the step in focus; the thinner, fainter line is the clock |
+| Stay on a step past its planned time | Label goes from on track to **behind** in amber, then red once you are behind by more than the leeway allowed at that point |
+| With "fine to run over by" set to 2, get behind halfway through a 20-minute talk | Amber up to 1:00 behind; red beyond that |
+| With "fine to finish early by" set to 2, get ahead halfway through | Blue up to 1:00 ahead; red beyond that, still labelled "ahead" |
+| Fall behind in the first minute | Amber first; it only goes red past a small minimum (about twice the on-track tolerance), not straight away |
+| Set both leeways to 0 | Anything outside the on-track tolerance is red |
+| Tap ahead quickly | Label shows **ahead** with a blue gap between the clock line and your block |
 | Scroll ahead and back again | Pace follows whichever step is in focus |
 | Top row, beside the two buttons | Time elapsed, with time left in brackets; they add up to the target |
-| Run past the target | Both times turn red and the brackets show how far over, such as (+1:30) |
+| Run past the target | The brackets show how far over, such as (+1:30). Both times are amber while that is within "fine to run over by", and red beyond it; on the last step the label reads "1:30 over" in the same colour |
 
 ## 5. Recording
 
@@ -109,6 +116,7 @@ There are two kinds of check:
 | Check | Expected |
 | --- | --- |
 | Finish a talk | Total time against target, a row per section with planned and actual time, and the recording |
+| Finish inside the range, then outside it | "0:40 over target, inside your range" in green; "2:10 over target, outside your range" in red. The target line shows the range |
 | Press **Done** | Back to the start page; the talk is listed under **Recordings kept on this device** with one **View** button |
 | Press **View** | The same results page reopens, including the per-section times and the player |
 | **Delete this talk** (tap twice) on that page | The talk leaves the list, and stays gone after a reload |
