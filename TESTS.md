@@ -51,6 +51,7 @@ There are two kinds of check:
 | Tap the top third, from the section title down | Previous step; double vibration |
 | Tap the top bar (times, pace label, progress bar) away from its two buttons | Nothing happens, before starting, during the talk and while paused |
 | Tap right at the bottom edge of the screen | Next step; the notes run to the bottom of the screen and there is no bottom bar |
+| Start dragging slowly | The step in focus starts to shrink and dim, and the next one to grow, as soon as the list moves; there is no stretch where nothing changes |
 | Drag slowly less than half a step and let go | Springs back to the same step |
 | Drag more than half a step and let go | Settles on the next step |
 | Flick up, then down | Travels several steps and settles with exactly one step in focus |

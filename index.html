@@ -815,11 +815,13 @@ function go(d){
 }
 
 /* The outline scrolls like a page. V.q is the scroll position in pixels, counted as if every step were shown at
-   full size, so step i starts at V.P[i]. The step at the focus line is drawn large; over the last stretch of its
-   travel it shrinks while the next one grows. Every step's text is laid out once at full size and only scaled,
+   full size, so step i starts at V.P[i]. The step at the focus line is drawn large; as it travels up past the line
+   it shrinks, in step with the finger from the first pixel, while the next one grows. Only a step taller than the
+   screen stays large until its last stretch, so that it can be read through. Every step's text is laid out once at full size and only scaled,
    so its line breaks never change, and each step's height is its full height times its scale. */
 const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100,k:.6};
 const clampQ=q=>Math.max(0,Math.min(V.max,q));
+const zone=i=>V.H[i]>V.room?Math.min(V.zmax,V.H[i]):V.H[i];      // the stretch of a step's travel over which it hands over to the next
 function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
 function measure(){
   const n=S.els.length;
@@ -835,7 +837,7 @@ function relayout(idx){measure();jump(V.P[Math.max(0,Math.min(idx,S.els.length-1
 function jump(q){cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(q);render()}
 function render(){
   const n=S.els.length,q=V.q=clampQ(V.q),i=indexAt(q),r=V.P[i+1]-q;        // r: how far the next step's top is below the focus line
-  let t=i<n-1?Math.max(0,Math.min(1,1-r/Math.min(V.zmax,V.H[i]))):0;t=t*t*(3-2*t);
+  const t=i<n-1?Math.max(0,Math.min(1,1-r/zone(i))):0;
   if(V.i!==i){for(const k of [V.i,V.i+1])if(k!==i&&k!==i+1)S.els[k]?.style.removeProperty('--a');V.i=i}
   const a=+(1-t).toFixed(3);
   S.els[i].style.setProperty('--a',a);S.els[i+1]?.style.setProperty('--a',+(1-a).toFixed(3));
@@ -854,12 +856,12 @@ function restAt(q){
   q=clampQ(q);const n=V.H.length,i=indexAt(q),h=V.H[i],off=q-V.P[i];
   if(i===n-1)return h>V.room?q:V.P[i];
   if(h<=V.room)return off>h/2?V.P[i+1]:V.P[i];
-  const z=Math.min(V.zmax,h),edge=V.P[i+1]-z;
+  const z=zone(i),edge=V.P[i+1]-z;
   return q<=edge?q:(V.P[i+1]-q<z/2?V.P[i+1]:edge);
 }
 function nextStop(q){
   const n=V.H.length,i=indexAt(q),r=V.P[i+1]-q;
-  if(V.H[i]>V.room&&r>V.room+8)return Math.min(q+V.room*.8,i<n-1?V.P[i+1]-Math.min(V.zmax,V.H[i]):V.max);   // page down a long step
+  if(V.H[i]>V.room&&r>V.room+8)return Math.min(q+V.room*.8,i<n-1?V.P[i+1]-zone(i):V.max);   // page down a long step
   return i<n-1?V.P[i+1]:null;
 }
 function prevStop(q){
