@@ -30,7 +30,8 @@ There are two kinds of check:
 | Change the target with −, + and the preset buttons | Planned time per section changes and adds up to the target |
 | Add a pin such as `[2m]` to a heading | That section is planned at 2:00; the others share what is left |
 | Pin more time than the target allows | A note says the pins were scaled to fit |
-| Reload the page | Notes, target and text size are still there |
+| Move the **Focus text size** and **Other text size** sliders | The two sample lines change size separately; the other text cannot be made larger than the focus text |
+| Reload the page | Notes, target and both text sizes are still there |
 | Ticks at the bottom of the page **(phone only)** | Recording, screen stays on, full screen and offline are all ticked when opened from https |
 
 ## 2. Getting ready and starting
@@ -116,7 +117,9 @@ There are two kinds of check:
 
 | Check | Expected |
 | --- | --- |
-| **Text A−** and **A+** from the menu | Text size changes; the same step stays in focus at the focus line |
+| **Focus text A−** and **A+** from the menu | Only the step in focus changes size; the same step stays in focus at the focus line |
+| **Other text A−** and **A+** from the menu | Every step except the one in focus changes size; line breaks do not change; it stops at the focus text's size |
+| Make the focus text smaller than the other text | The other text shrinks with it, so it is never the larger of the two |
 | Hold the phone sideways before pressing **Present** | Landscape layout; the step in focus is still readable |
 | Turn the phone during a talk **(phone only)** | The screen does not rotate |
 | Narrow phone (360 px wide, such as a Galaxy S22) with long times, such as 12:34 elapsed and "11:23 behind" | Buttons, times and pace label all fit on the top row. If there is ever too little room, the bracketed time left is the one thing that disappears; nothing else is cut off |

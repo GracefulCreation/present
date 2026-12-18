@@ -18,7 +18,7 @@
   --bg:#0b0d11; --surface:#141820; --surface2:#1c222c; --line:#2a3240;
   --text:#f3f5f9; --muted:#8d97a8; --accent:#b9a8ff;
   --ok:#4ade80; --ahead:#4cc9f0; --behind:#fbbf24; --late:#ff6b5e; --rec:#ff4d4d;
-  --fs:32px;
+  --fs:32px;--k:.6;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
@@ -93,7 +93,8 @@ details.help code{background:var(--bg);border-radius:5px;padding:1px 5px;color:v
 .switch input:checked+i::after{left:25px;background:#15102b}
 .switch input:disabled+i{opacity:.4}
 input[type=range]{width:100%;accent-color:var(--accent);height:32px}
-#sample{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:650;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sample{margin-top:6px;padding:10px 12px;border-radius:12px;background:#000;line-height:1.25;overflow:hidden;white-space:nowrap}
+#sample div{overflow:hidden;text-overflow:ellipsis} #sample2{opacity:.71;margin-top:.3em}
 .recitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .recitem:first-of-type{border-top:0}
 .recitem .meta{flex:1;min-width:0}
@@ -171,7 +172,7 @@ audio{width:100%;margin:6px 0 12px}
 #stage::before{content:"";position:absolute;left:0;right:0;top:0;height:6%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,#000,transparent)}
 #ready,#paused,#toast{z-index:2}
 #scroll{position:absolute;top:0;left:var(--sal);right:var(--sar);will-change:transform}
-.n{--a:0;--o:.71;--s:calc(.6 + .4*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
+.n{--a:0;--o:.71;--s:calc(var(--k) + (1 - var(--k))*var(--a));position:relative;height:calc(var(--h)*var(--s)*1px);padding:0 18px 0 calc(20px + var(--d)*15px);
   font-size:var(--fs);opacity:calc(var(--o) + (1 - var(--o))*var(--a));transition:color .25s}
 .n .t{line-height:1.16;padding:.42em 0;overflow-wrap:anywhere;transform:scale(var(--s));transform-origin:0 0;-webkit-text-stroke:calc(var(--a)*.02em) currentColor}
 .n::before{content:"";position:absolute;left:calc(6px + var(--d)*15px);top:calc(.42em*var(--s));bottom:calc(.42em*var(--s));width:5px;border-radius:3px;background:var(--accent);opacity:var(--a)}
@@ -197,6 +198,9 @@ audio{width:100%;margin:6px 0 12px}
 #sheet.on .panel{transform:none}
 #sheet .btn{min-height:58px;font-size:17px}
 #sheet .full{grid-column:1/-1}
+.szrow{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.szrow span{flex:1;font-weight:650;font-size:16px;padding-left:2px} .szrow small{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;margin-left:4px}
+#sheet .szrow .btn{flex:none;width:66px}
 #mCount{grid-column:1/-1;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 2px 0}
 @media (max-height:480px){
   #hud{padding-top:calc(6px + var(--sat));padding-bottom:7px}
@@ -258,7 +262,8 @@ audio{width:100%;margin:6px 0 12px}
       <li>The two small buttons at the top left are the menu <b>&#9776;</b> and <b>pause</b>.</li>
       <li><b>Pause</b> (two bars) stops the timer and the recording together, which is handy the moment you finish speaking. The button turns into a play arrow; press it, or tap anywhere on the screen, to carry on.</li>
       <li>The menu slides in from the left. The phone's back gesture opens it too. Tap outside it to close it.</li>
-            <li><b>Text A&minus; / A+</b> changes the text size. <b>Toggle full screen</b> turns full screen off or on.</li>
+            <li><b>Focus text A&minus; / A+</b> changes the size of the step you are on. <b>Other text A&minus; / A+</b> changes every other step; it cannot be larger than the focus text. Both are also sliders under Options on this page.</li>
+      <li><b>Toggle full screen</b> turns full screen off or on.</li>
       <li><b>Finish talk</b> (tap twice) stops the recording and shows your total time, planned against actual time per section, and a <b>Save to device</b> button that puts the audio in Downloads.</li>
     </ul>
     <h3>If something goes wrong</h3>
@@ -322,9 +327,11 @@ Plain lines work too</pre>
     <label class="opt"><span>Record audio<small id="recHint">Saves the talk from this phone's microphone.</small></span>
       <span class="switch"><input type="checkbox" id="recOn"><i></i></span></label>
     <div class="opt" style="display:block">
-      <span>Text size <span class="muted" id="fsVal"></span></span>
-      <input type="range" id="fs" min="20" max="64" step="2">
-      <div id="sample">Sample text</div>
+      <span>Focus text size <span class="muted" id="fsVal"></span></span>
+      <input type="range" id="fs" min="20" max="64" step="2" aria-label="Focus text size">
+      <span>Other text size <span class="muted" id="fs2Val"></span></span>
+      <input type="range" id="fs2" min="12" max="48" step="1" aria-label="Other text size">
+      <div id="sample"><div id="sample1">In focus</div><div id="sample2">Coming up next</div></div>
     </div>
   </section>
 
@@ -370,8 +377,8 @@ Plain lines work too</pre>
   <div id="sheet"><div class="panel">
     <div id="mCount"></div>
     <button class="btn full" id="mPause">Pause</button>
-    <button class="btn" id="mSmaller">Text A&minus;</button>
-    <button class="btn" id="mBigger">Text A+</button>
+    <div class="szrow"><span>Focus text<small id="mFsVal"></small></span><button class="btn" id="mSmaller" aria-label="Focus text smaller">A&minus;</button><button class="btn" id="mBigger" aria-label="Focus text larger">A+</button></div>
+    <div class="szrow"><span>Other text<small id="mFs2Val"></small></span><button class="btn" id="mSmaller2" aria-label="Other text smaller">A&minus;</button><button class="btn" id="mBigger2" aria-label="Other text larger">A+</button></div>
     <button class="btn full" id="mFull">Toggle full screen</button>
     <button class="btn danger" id="mFinish">Finish talk</button>
     <button class="btn primary" id="mClose">Back to talk</button>
@@ -659,11 +666,18 @@ const EXAMPLE=`# Why sleep matters
 - Recap the three ideas
 - One thing to try tonight
 - Thank you, questions`;
-const el={notes:$('#notes'),mins:$('#mins'),fs:$('#fs'),recOn:$('#recOn')};
+const el={notes:$('#notes'),mins:$('#mins'),fs:$('#fs'),fs2:$('#fs2'),recOn:$('#recOn')};
 let plan=null;
 const targetSec=()=>Math.max(60,Math.round((parseFloat(el.mins.value)||20)*60));
-function setFs(px){px=Math.max(20,Math.min(64,px));document.documentElement.style.setProperty('--fs',px+'px');
-  el.fs.value=px;$('#fsVal').textContent=px+' px';$('#sample').style.fontSize=px+'px';store.set('fs',px);return px}
+/* Two text sizes: the step in focus, and every other step. The others can never be larger than the focus text. */
+function showSizes(){
+  const f=+el.fs.value,o=Math.min(+el.fs2.value,f);el.fs2.value=o;
+  document.documentElement.style.setProperty('--fs',f+'px');document.documentElement.style.setProperty('--k',(o/f).toFixed(4));
+  $('#fsVal').textContent=f+' px';$('#fs2Val').textContent=o+' px';$('#mFsVal').textContent=f;$('#mFs2Val').textContent=o;
+  $('#sample1').style.fontSize=f+'px';$('#sample2').style.fontSize=o+'px';store.set('fs',f);store.set('fs2',o);
+}
+function setFs(px){el.fs.value=Math.max(20,Math.min(64,px));showSizes()}
+function setFs2(px){el.fs2.value=Math.max(12,Math.min(48,+el.fs.value,px));showSizes()}
 function refreshPlan(){
   const T=targetSec();plan=buildPlan(el.notes.value,T);
   const n=plan.nodes.length;
@@ -698,7 +712,7 @@ $('#bPlus').onclick=()=>setMins(Math.floor((parseFloat(el.mins.value)||20)+1));
 el.mins.onchange=()=>setMins(parseFloat(el.mins.value)||20);
 $('#minChips').innerHTML=[5,10,15,20,30,45,60].map(m=>`<button class="chip" data-m="${m}">${m}</button>`).join('');
 $('#minChips').onclick=e=>{const m=e.target.dataset.m;if(m)setMins(+m)};
-el.fs.oninput=()=>setFs(+el.fs.value);
+el.fs.oninput=()=>setFs(+el.fs.value);el.fs2.oninput=()=>setFs2(+el.fs2.value);
 el.recOn.onchange=()=>store.set('rec',el.recOn.checked);
 
 async function refreshRecs(){
@@ -804,8 +818,7 @@ function go(d){
    full size, so step i starts at V.P[i]. The step at the focus line is drawn large; over the last stretch of its
    travel it shrinks while the next one grows. Every step's text is laid out once at full size and only scaled,
    so its line breaks never change, and each step's height is its full height times its scale. */
-const SMALL=.6;
-const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100};
+const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100,k:.6};
 const clampQ=q=>Math.max(0,Math.min(V.max,q));
 function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
 function measure(){
@@ -815,7 +828,7 @@ function measure(){
   S.els.forEach((e,i)=>e.style.setProperty('--h',V.H[i]));
   V.P=[0];for(const h of V.H)V.P.push(V.P[V.P.length-1]+h);
   const sh=P.stage.clientHeight;V.anchor=Math.round(sh*.085);V.room=sh-V.anchor-20;
-  V.zmax=(+el.fs.value||32)*3.2;
+  V.zmax=(+el.fs.value||32)*3.2;V.k=Math.min(1,+el.fs2.value/+el.fs.value)||.6;
   V.max=V.P[n-1]+Math.max(0,V.H[n-1]-V.room);V.i=-1;
 }
 function relayout(idx){measure();jump(V.P[Math.max(0,Math.min(idx,S.els.length-1))])}
@@ -827,7 +840,7 @@ function render(){
   const a=+(1-t).toFixed(3);
   S.els[i].style.setProperty('--a',a);S.els[i+1]?.style.setProperty('--a',+(1-a).toFixed(3));
   const idx=t<.5?i:i+1;if(idx!==S.idx)setIdx(idx);
-  const y=SMALL*V.P[i]+V.H[i]*(SMALL+(1-SMALL)*a)-V.anchor-r;       // steps above are all small; this one is at scale a
+  const y=V.k*V.P[i]+V.H[i]*(V.k+(1-V.k)*a)-V.anchor-r;       // steps above are all small; this one is at scale a
   P.scroll.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;
 }
 function animateTo(q,tau){V.target=clampQ(q);V.tau=tau;if(!V.raf){V.last=performance.now();V.raf=requestAnimationFrame(glide)}}
@@ -983,6 +996,8 @@ $('#mClose').onclick=()=>sheet.classList.remove('on');
 $('#mPause').onclick=()=>{setPaused(!S.paused);sheet.classList.remove('on')};
 $('#mSmaller').onclick=()=>{setFs(+el.fs.value-2);relayout(S.idx)};
 $('#mBigger').onclick=()=>{setFs(+el.fs.value+2);relayout(S.idx)};
+$('#mSmaller2').onclick=()=>{setFs2(+el.fs2.value-2);relayout(S.idx)};
+$('#mBigger2').onclick=()=>{setFs2(+el.fs2.value+2);relayout(S.idx)};
 $('#mFull').onclick=()=>{if(isFull()){S.wantFull=false;exitFull()}else{S.wantFull=true;goFull()}};
 $('#mFinish').onclick=function(){S.started?twoTap(this,'Tap again to finish',finishTalk):finishTalk()};
 $('#bDone').onclick=()=>{recLoad++;screen('home');refreshRecs()};
@@ -1002,7 +1017,7 @@ $('#bPresent').onclick=()=>enterPresent(null);
 el.notes.value=store.get('notes','');
 el.mins.value=store.get('mins',20);
 el.recOn.checked=store.get('rec',true);
-setFs(store.get('fs',32));
+{const f=store.get('fs',32);el.fs.value=f;el.fs2.value=store.get('fs2',Math.round(f*.6));setFs(+el.fs.value)}
 {const old=store.get('last',null);if(old){Talks.put(old);store.del('last')}}      // results saved by an earlier version
 refreshChecks(null);refreshPlan();refreshRecs();
 const live=store.get('live',null);
