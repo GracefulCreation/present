@@ -318,7 +318,7 @@ audio{width:100%;margin:6px 0 12px}
 - [Hook] The full point, shown when tapped
 ## Main idea
 Plain lines work too</pre>
-      <p><code>#</code> headings make sections (more <code>#</code> = deeper). Lines starting <code>-</code>, <code>*</code> or <code>1.</code> are points; indent them to nest sub-points. <code>**bold**</code> highlights key words.</p>
+      <p><code>#</code> headings make sections (more <code>#</code> = deeper). Lines starting <code>-</code>, <code>*</code> or <code>1.</code> are points; indent them to nest sub-points. <code>**bold**</code> highlights key words; <code>*italics*</code> or <code>_italics_</code> work too.</p>
       <p>Time is shared out by how much text each line has. To pin a budget, add <code>[2m]</code>, <code>[90s]</code> or <code>[1:30]</code> to a line &mdash; it covers that line and everything nested under it.</p>
       <p>To keep the screen short, start a line with a short reminder in square brackets: <code>- [Hook] The full point [30s]</code>. Only the reminder shows, with a chevron after it, until you tap it; then it opens to the full point. A time still goes at the end of the line. Brackets at the start holding only a time, such as <code>[2m]</code>, are read as a time.</p>
     </details>
@@ -443,8 +443,8 @@ const store={
 };
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>');
-const plain=s=>s.replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1');
+const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>').replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g,'$1<em>$2</em>');
+const plain=s=>s.replace(/`([^`]+)`/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1$2').replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g,'$1$2');
 const screen=n=>{document.body.dataset.screen=n;window.scrollTo(0,0)};
 
 /* ================= notes -> plan ================= */

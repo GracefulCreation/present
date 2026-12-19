@@ -162,7 +162,7 @@ Use notes with lines such as `- [Hook] The full point [30s]`; **Example** has th
 | Turn the phone during a talk **(phone only)** | The screen does not rotate |
 | Narrow phone (360 px wide, such as a Galaxy S22) with long times, such as 12:34 elapsed and "11:23 behind" | Buttons, times and pace label all fit on the top row. If there is ever too little room, the bracketed time left is the one thing that disappears; nothing else is cut off |
 | Deeply indented notes (four levels) | Each level is indented; long words wrap and nothing runs off the right edge |
-| Notes with `**bold**`, `*italic*` and `` `code` `` | Shown as highlighted, italic and monospaced text |
+| Notes with `**bold**`, `*italic*`, `_italic_` and `` `code` `` | Shown as highlighted, italic, italic and monospaced text. A name such as `snake_case_name` is left alone. A heading with italics shows no asterisks or underscores in the section title at the top |
 
 ## 9. Installing and offline (phone only)
 
