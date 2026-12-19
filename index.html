@@ -443,7 +443,7 @@ const store={
 };
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>').replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g,'$1<em>$2</em>');
+const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*\*([^*\s][^*]*?)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1<em>$2</em>').replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g,'$1<em>$2</em>');
 const plain=s=>s.replace(/`([^`]+)`/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/(^|[^*])\*([^*\s][^*]*?)\*/g,'$1$2').replace(/(^|[^\w_])_([^_\s][^_]*?)_(?![\w_])/g,'$1$2');
 const screen=n=>{document.body.dataset.screen=n;window.scrollTo(0,0)};
 
