@@ -1,5 +1,5 @@
 // Offline cache for Present: serve the cached copy first, refresh it in the background.
-const CACHE = 'present-v19';
+const CACHE = 'present-v20';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

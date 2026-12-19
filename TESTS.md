@@ -49,10 +49,10 @@ There are two kinds of check:
 
 | Check | Expected |
 | --- | --- |
-| Tap the lower two-thirds | Next step moves to the focus line and grows; short vibration on a phone |
-| Tap the top third, from the section title down | Previous step; double vibration |
+| Tap anywhere on the notes, on a step with no reminder or on empty space | Nothing moves: tapping does not go to the next or previous step |
+| Tap the top third of the screen | Nothing moves |
 | Tap the top bar (times, pace label, progress bar) away from its two buttons | Nothing happens, before starting, during the talk and while paused |
-| Tap right at the bottom edge of the screen | Next step; the notes run to the bottom of the screen and there is no bottom bar |
+| Look at the bottom edge of the screen | The notes run to the bottom of the screen and there is no bottom bar |
 | Start dragging slowly | The step in focus starts to shrink and dim, and the next one to grow, as soon as the list moves; there is no stretch where nothing changes |
 | Drag slowly less than half a step and let go | Springs back to the same step |
 | Drag more than half a step and let go | Settles on the next step |
@@ -60,11 +60,28 @@ There are two kinds of check:
 | Drag, hold still for a moment, then lift | Stops where it is (settles to the nearest step); it does not fly on |
 | Watch the text while dragging slowly | Steps only grow and shrink. **No line changes its line breaks**, and nothing below jumps a line |
 | Look at the steps below the one in focus | Smaller and slightly dimmed but easy to read, at the same brightness right to the bottom edge of the screen; steps already done are much fainter |
-| A note longer than the screen: tap | Moves down one screenful at a time, and only moves on once its end is showing |
+| A note longer than the screen: Page Down on a keyboard or clicker | Moves down one screenful at a time, and only moves on once its end is showing |
 | A note longer than the screen: drag slowly and stop | Stays where you left it, without springing back |
 | Go back onto a long note from the step after it | Lands at its top |
-| Tap on the last step | Message: "End of notes — open the menu to finish" |
+| Arrow down on the last step (keyboard or clicker) | Message: "End of notes — open the menu to finish" |
 | Bluetooth clicker or keyboard | Arrows, Page Up/Down and Space move one step |
+
+### Reminders
+
+Use notes with lines such as `- [Hook] The full point [30s]`; **Example** has three.
+
+| Check | Expected |
+| --- | --- |
+| Look at a line written with a reminder | Only the reminder shows, with a small chevron pointing right after it; it otherwise looks like any other line |
+| Tap a reminder further down the screen | That one line opens to its full text (without the reminder or the time), the chevron points down, and it glides up into focus. Every other reminder stays folded |
+| Tap the reminder that is in focus | It opens in place |
+| Tap an opened line | It folds back to the reminder and stays where it is |
+| Fold or open a line just above the one in focus | The line in focus does not jump |
+| A reminder long enough to wrap | The chevron stays on the same line as the last word |
+| Reload mid-talk and resume | The lines that were open are still open |
+| A line of only `[text]`, or with brackets in the middle | Shown as written, with no chevron |
+| `- [2m] Something` | Read as a 2-minute time, as before, not as a reminder |
+| The plan on the start page | Time is shared out by the full text, not the reminder |
 
 ## 4. Pace bar
 
@@ -76,7 +93,7 @@ There are two kinds of check:
 | With "fine to finish early by" set to 3, get ahead halfway through | Blue up to 2:00 ahead; red beyond that, still labelled "ahead" |
 | Set a leeway of 1 minute or less | It applies as it is from start to finish |
 | Set both leeways to 0 | Anything outside the on-track tolerance is red |
-| Tap ahead quickly | Label shows **ahead** with a blue gap between the clock line and your block |
+| Scroll ahead quickly | Label shows **ahead** with a blue gap between the clock line and your block |
 | Scroll ahead and back again | Pace follows whichever step is in focus |
 | Top row, beside the two buttons | Time elapsed, with time left in brackets; they add up to the target |
 | Run past the target | The brackets show how far over, such as (+1:30). Both times are amber while that is within "fine to run over by", and red beyond it; on the last step the label reads "1:30 over" in the same colour |
@@ -90,7 +107,7 @@ There are two kinds of check:
 | **Share…** **(phone only)** | Android's share sheet opens with the audio file |
 | Before starting | The pause button (top left, second button) is greyed out |
 | Press the pause button, wait, press it again | It turns lilac with a play arrow while paused; the clock holds, the recording badge beside the progress bar reads **PAUSED**, and the "Paused — tap to resume" card appears. Pressing again restarts both; the pause is not in the audio |
-| Pause, then tap anywhere on the notes | Resumes without moving to another step |
+| Pause, then tap anywhere on the notes, including on a reminder | Resumes without moving to another step and without opening the reminder |
 | **Pause** from the menu | Same as the pause button |
 | Take a phone call or let another app use the microphone **(phone only)** | **MIC MUTED** shows while the microphone is taken, and **REC** returns afterwards |
 | Deny the microphone, then press **Present** | A message says there is no microphone and it is not recording; the talk still runs and is listed afterwards as "no audio" |
@@ -102,7 +119,7 @@ There are two kinds of check:
 | Reload the page mid-talk | Start page offers **Resume talk**; resuming returns to the same step and the clock has kept counting |
 | Finish after a resume | One recording, with the parts joined; only the time the page was closed is missing |
 | **Discard** instead of resuming | The offer goes away; what was recorded is still listed under recordings as "not finished", and View says it has no timing results |
-| Swipe out of full screen by accident | The next tap puts full screen back and also moves on |
+| Swipe out of full screen by accident | The next tap on the notes puts full screen back |
 | Turn full screen off from the menu | It stays off |
 | Press the menu button (top left) | The menu slides in from the left and shows "Step N of M" |
 | Tap outside the menu, or **Back to talk** | The menu slides away; the step does not change |

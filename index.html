@@ -186,6 +186,9 @@ audio{width:100%;margin:6px 0 12px}
 .n.kid{--o:calc((var(--up) + 1)/2)}
 .n.path{--o:.95;color:var(--accent)}
 .n strong{color:#ffe08a;font-weight:inherit}
+/* a step with a short reminder: a small chevron marks it, pointing right when folded and down when opened */
+.chev{display:inline-block;width:.3em;height:.3em;border:solid currentColor;border-width:.085em .085em 0 0;transform:rotate(45deg);vertical-align:.2em;opacity:.55}
+.t.open .chev{transform:rotate(135deg);vertical-align:.3em}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
 #ready,#paused{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab));padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
   box-shadow:0 10px 40px #000a}
@@ -245,12 +248,12 @@ audio{width:100%;margin:6px 0 12px}
     </ul>
     <h3>Moving through the talk</h3>
     <ul>
-      <li><b>Tap the lower two-thirds of the screen</b> to go to the next step. <b>Tap the top third</b>, from the section title down, to go back to the previous one. The bar above the section title ignores taps, apart from its two buttons.</li>
-      <li><b>Or scroll.</b> Drag or flick up and down, as on any page, to move through several steps at once. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus.</li>
+      <li><b>Scroll to move.</b> Drag or flick up and down, as on any page. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus. Tapping does not move through the notes.</li>
       <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; the lines below are what is coming next, slightly smaller and dimmer; faint lines above are done.</li>
-      <li>If a note is too long for the screen, each tap moves down to the next screenful of that note, and only moves on once its end is showing. You can also drag it and stop anywhere inside it; it will not spring back.</li>
+      <li><b>Reminders.</b> A step written as <code>[Hook] The full point</code> shows only the reminder, with a small chevron after it. Tap it to open the full point; it glides into focus. Tap it again to fold it back. Each one opens and folds on its own.</li>
+      <li>If a note is too long for the screen, drag through it and stop anywhere inside it; it will not spring back.</li>
       <li>The pace bar follows whichever step is in focus, so scrolling ahead to look at something will briefly show you as ahead.</li>
-      <li>A short vibration confirms each tap (a double one for Back). A Bluetooth clicker or keyboard also works: arrows, Page Up/Down, Space.</li>
+      <li>The bar above the section title ignores taps, apart from its two buttons. A Bluetooth clicker or keyboard also works: arrows, Page Up/Down, Space.</li>
     </ul>
     <h3>Reading the pace bar</h3>
     <ul>
@@ -289,7 +292,7 @@ audio{width:100%;margin:6px 0 12px}
 
   <section class="card">
     <div class="card-h"><h2>Notes</h2><span class="muted" id="noteStats"></span></div>
-    <textarea id="notes" spellcheck="false" autocapitalize="sentences" placeholder="Paste or type your outline. One line = one tap.
+    <textarea id="notes" spellcheck="false" autocapitalize="sentences" placeholder="Paste or type your outline. One line = one step.
 
 # Section heading
 - A point
@@ -303,16 +306,18 @@ audio{width:100%;margin:6px 0 12px}
       <input type="file" id="file" hidden accept=".txt,.md,.markdown,.text,text/plain,text/markdown">
     </div>
     <details class="help"><summary>Notes format</summary>
-      <p>Every non-empty line is one step you tap through. Structure comes from headings and indentation:</p>
+      <p>Every non-empty line is one step. Structure comes from headings and indentation:</p>
 <pre># Talk title
 ## Opening [1m]
 - Story: the 3am email
 - Why this matters
   - **Key stat** goes here
+- [Hook] The full point, shown when tapped
 ## Main idea
 Plain lines work too</pre>
       <p><code>#</code> headings make sections (more <code>#</code> = deeper). Lines starting <code>-</code>, <code>*</code> or <code>1.</code> are points; indent them to nest sub-points. <code>**bold**</code> highlights key words.</p>
       <p>Time is shared out by how much text each line has. To pin a budget, add <code>[2m]</code>, <code>[90s]</code> or <code>[1:30]</code> to a line &mdash; it covers that line and everything nested under it.</p>
+      <p>To keep the screen short, start a line with a reminder in square brackets: <code>- [Hook] The full point [30s]</code>. Only the reminder shows, with a small chevron, until you tap it.</p>
     </details>
   </section>
 
@@ -441,6 +446,7 @@ const screen=n=>{document.body.dataset.screen=n;window.scrollTo(0,0)};
 
 /* ================= notes -> plan ================= */
 const TIME_RE=/\[\s*(\d+:\d{1,2}|\d+\s*m\s*\d+\s*s|\d+(?:\.\d+)?\s*(?:mins?|m|secs?|s))\s*\]/i;
+const TIME_END=new RegExp(TIME_RE.source+'\\s*$','i');     // a time at the end of the line wins over one elsewhere
 function parseTime(s){
   s=s.toLowerCase().replace(/\s+/g,'');let m;
   if((m=s.match(/^(\d+):(\d{1,2})$/)))return +m[1]*60+ +m[2];
@@ -463,12 +469,13 @@ function parseNotes(text){
       if((m=body.match(/^(?:[-*+\u2022]|\d+[.)])\s+(.*)$/))){kind='li';body=m[1].replace(/^\[[ xX]\]\s+/,'')}
       rank=100+indent;
     }
-    let fixed=null;
-    if((m=body.match(TIME_RE))){const t=parseTime(m[1]);if(t>0){fixed=t;body=body.replace(TIME_RE,'').replace(/\s{2,}/g,' ').trim()}}
+    let fixed=null,hook=null;
+    if((m=body.match(TIME_END)||body.match(TIME_RE))){const t=parseTime(m[1]);if(t>0){fixed=t;body=(body.slice(0,m.index)+' '+body.slice(m.index+m[0].length)).replace(/\s{2,}/g,' ').trim()}}
+    if((m=body.match(/^\[\s*([^\]\s][^\]]*)\]\s*(\S.*)$/))){hook=m[1].trim();body=m[2]}     // [short reminder] the full point
     if(!body)continue;
     while(stack.length>1&&stack[stack.length-1].rank>=rank)stack.pop();
     const parent=stack[stack.length-1];
-    const node={kind,text:body,rank,parent,children:[],fixed,depth:parent.depth+1,w:3+plain(body).split(/\s+/).filter(Boolean).length,idx:nodes.length};
+    const node={kind,text:body,hook,rank,parent,children:[],fixed,depth:parent.depth+1,w:3+plain(body).split(/\s+/).filter(Boolean).length,idx:nodes.length};
     parent.children.push(node);stack.push(node);nodes.push(node);
   }
   return {root,nodes};
@@ -669,18 +676,18 @@ const EXAMPLE=`# Why sleep matters
 ## Opening [1m]
 - Story: the 3am email I regret
 - Show of hands: who slept 8 hours?
-- Today: what sleep does, what blocks it, what to try
+- [Roadmap] Today: what sleep does, what blocks it, what to try
 ## What sleep does
 - Memory: **consolidation** happens overnight
   - Hippocampus hands off to cortex
   - Study: nap group vs no-nap group
 - Body: repair and immune function
-- Mood: the amygdala runs hot when tired
+- [Mood] The amygdala runs hot when tired, so small things feel bigger
 ## What gets in the way
 - Light: screens push the body clock later
 - Caffeine: **half-life about 6 hours**
   - The 2pm coffee is still there at 8pm
-- Stress: the racing mind at midnight
+- [Stress] The racing mind at midnight: why writing things down helps
 ## What to try
 - Fixed wake time, even weekends
 - Dim lights an hour before bed
@@ -789,7 +796,7 @@ function refreshChecks(offline){
 }
 
 /* ================= present ================= */
-const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:[],els:[],plan:null};
+const S={on:false,wantFull:true,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:[],els:[],open:new Set(),plan:null};
 const P={stage:$('#stage'),scroll:$('#scroll'),pill:$('#pill'),el:$('#tElapsed'),left:$('#tLeft'),fill:$('#trFill'),gap:$('#trGap'),cur:$('#trCur'),needle:$('#needle'),rec:$('#rec'),lvl:$('#lvl'),pause:$('#bPause')};
 const elapsed=()=>S.acc+(S.running?(Date.now()-S.resumeAt)/1000:0);
 let wake=null,tickT=null,meterT=null,lastNav=0,toastT=null;
@@ -799,7 +806,7 @@ function goFull(){const d=document.documentElement;try{const r=(d.requestFullscr
   r?.then?.(()=>screen.orientation?.lock?.(screen.orientation.type)?.catch?.(()=>{}))?.catch?.(()=>{})}catch{}}
 function exitFull(){try{if(isFull())(document.exitFullscreen||document.webkitExitFullscreen).call(document)?.catch?.(()=>{})}catch{}}
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>x.classList.remove('on'),2600)}
-function persist(){if(S.started)store.set('live',{acc:S.acc,resumeAt:S.resumeAt,running:S.running,idx:S.idx,spent:S.spent,T:S.plan.T,talk:S.talk,at:Date.now()})}
+function persist(){if(S.started)store.set('live',{acc:S.acc,resumeAt:S.resumeAt,running:S.running,idx:S.idx,spent:S.spent,open:[...S.open],T:S.plan.T,talk:S.talk,at:Date.now()})}
 
 async function enterPresent(live){
   refreshPlan();
@@ -808,7 +815,8 @@ async function enterPresent(live){
   Rec.talk=S.talk=live?.talk||Date.now();S.U=underSec();S.O=overSec();
   Object.assign(S,{on:true,plan,started:false,running:false,paused:false,acc:0,resumeAt:0,idx:-1,enter:0,spent:plan.nodes.map(()=>0)});
   P.scroll.innerHTML='';
-  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML='<div class="t">'+inline(n.text)+'</div>';P.scroll.appendChild(d);return d});
+  S.els=plan.nodes.map(n=>{const d=document.createElement('div');d.className='n '+n.kind;d.style.setProperty('--d',Math.min(n.depth,5));d.innerHTML='<div class="t"></div>';P.scroll.appendChild(d);return d});
+  S.open=new Set(live?.open?.filter(i=>plan.nodes[i]?.hook)||[]);S.els.forEach((e,i)=>fillStep(i));
   $('#trTicks').innerHTML=plan.sections.slice(plan.lead?0:1).map(s=>`<i style="left:${(plan.start[s.idx]/plan.T*100).toFixed(3)}%"></i>`).join('');
   screen('present');history.pushState({present:1},'');relayout(0);
   let micMsg='Recording is off.';
@@ -833,6 +841,20 @@ function startTalk(){
   S.started=true;S.running=true;S.acc=0;S.resumeAt=Date.now();S.enter=0;
   if(Rec.state==='armed')Rec.start();
   $('#ready').hidden=true;navigator.vibrate?.(30);persist();tick();
+}
+/* A step written as "[reminder] the full point" shows only the reminder until it is tapped. */
+function fillStep(i){
+  const n=S.plan.nodes[i],t=S.els[i].firstChild,open=S.open.has(i);
+  t.className='t'+(n.hook?' hk':'')+(open?' open':'');
+  t.innerHTML=n.hook?inline(open?n.text:n.hook)+'&nbsp;<i class="chev"></i>':inline(n.text);
+}
+function toggleStep(i){
+  if(!S.plan.nodes[i]?.hook)return;
+  const opening=!S.open.has(i),at=indexAt(V.q),was=V.H[i],q=V.q;
+  opening?S.open.add(i):S.open.delete(i);
+  cancelAnimationFrame(V.raf);V.raf=0;fillStep(i);measure();
+  V.q=V.target=clampQ(i<at?q+V.H[i]-was:i===at?V.P[i]:q);render();        // what is on screen above the step stays where it was
+  navigator.vibrate?.(8);animateTo(opening?V.P[i]:restAt(V.q),90);persist();   // an opened step glides into focus
 }
 function commitSpent(){const t=elapsed();if(S.idx>=0)S.spent[S.idx]+=t-S.enter;S.enter=t}
 function setPaused(p){
@@ -913,7 +935,7 @@ function paint(){
   S.els.forEach((e,i)=>{let c='n '+nodes[i].kind;
     if(i===S.idx)c+=' cur';else if(on.has(i))c+=' path';else if(i<S.idx)c+=' done';else if(i<=cur.end)c+=' kid';
     if(e.className!==c)e.className=c});
-  const names=path.filter(p=>p!==S.plan.lead).map(p=>plain(p.text)),cr=$('#crumb');
+  const names=path.filter(p=>p!==S.plan.lead).map(p=>plain(p.hook||p.text)),cr=$('#crumb');
   cr.textContent=names.join('  \u203A  ');
   while(names.length>1&&cr.scrollWidth>cr.clientWidth){names.shift();cr.textContent='\u2026  \u203A  '+names.join('  \u203A  ')}
 }
@@ -996,7 +1018,7 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
 {const tap=$('#tap');let g=null,wheelT=0;
   tap.addEventListener('pointerdown',e=>{
     if(e.button||g||e.target.closest('#hud'))return;                   // the top bar is not a tap area: only its two buttons do anything
-    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]]};
+    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]],i:S.els.indexOf(e.target.closest?.('.n'))};
     if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
     try{tap.setPointerCapture(e.pointerId)}catch{}
   });
@@ -1011,8 +1033,11 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
     if(!g||e.pointerId!==g.id)return;
     const h=g;g=null;
     if(!h.moved){
-      if(h.caught||e.type==='pointercancel')animateTo(restAt(V.q),70);
-      else if(e.timeStamp-h.t0<700)go(S.started&&!S.paused&&h.y0<innerHeight/3?-1:1);
+      if(h.caught||e.type==='pointercancel'){animateTo(restAt(V.q),70);return}
+      if(e.timeStamp-h.t0>=700)return;
+      if(S.wantFull&&!isFull())goFull();        // a stray back-swipe or permission prompt dropped full screen
+      if(!S.started)startTalk();else if(S.paused)setPaused(false);
+      else if(h.i>=0)toggleStep(h.i);            // a tap does not move through the notes; it only opens or folds a reminder
       return;
     }
     const pts=h.pts.filter(p=>e.timeStamp-p[0]<=120);                                  // a finger that paused before lifting is not a flick
