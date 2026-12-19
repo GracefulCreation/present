@@ -72,7 +72,7 @@ Use notes with lines such as `- [Hook] The full point [30s]`; **Example** has th
 
 | Check | Expected |
 | --- | --- |
-| Look at a line written with a reminder | Only the reminder shows, with a chevron pointing right after it, about as heavy as a letter and easy to see at arm's length without being bright; it otherwise looks like any other line |
+| Look at a line written with a reminder | Only the reminder shows, with a chevron pointing right after it, in the lilac accent colour, about as heavy as a letter and easy to see at arm's length; it otherwise looks like any other line |
 | Look at an opened line | Its chevron points down and is smaller and fainter |
 | Move onto a sub-point whose parent or heading has a reminder | The section title at the top uses the short version, with no chevron, whether or not that line is open |
 | Tap a reminder further down the screen | That one line opens to its full text (without the reminder or the time), the chevron points down, and it glides up into focus. Every other reminder stays folded |
