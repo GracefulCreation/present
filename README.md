@@ -2,7 +2,8 @@
 
 A talk prompter for your phone, in a single web page.
 
-- Large-text speaker notes from an outline you paste or open from a file. One line is one tap.
+- Large-text speaker notes from an outline you paste or open from a file. One line is one step; swipe to move through them.
+- Optional short reminders: write `- [Hook] The full point` and only the hook shows until you tap it.
 - A pace bar that compares the clock with how much of the talk you have delivered, and says whether you are on track, ahead or behind.
 - Audio recording from the phone's microphone, saved to the device.
 - Full screen, works offline once loaded, nothing leaves the phone.

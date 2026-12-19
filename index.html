@@ -187,8 +187,9 @@ audio{width:100%;margin:6px 0 12px}
 .n.path{--o:.95;color:var(--accent)}
 .n strong{color:#ffe08a;font-weight:inherit}
 /* a step with a short reminder: a small chevron marks it, pointing right when folded and down when opened */
-.chev{display:inline-block;width:.3em;height:.3em;border:solid currentColor;border-width:.085em .085em 0 0;transform:rotate(45deg);vertical-align:.2em;opacity:.55}
-.t.open .chev{transform:rotate(135deg);vertical-align:.3em}
+/* folded: about the weight and size of a letter, so it is not missed; opened: smaller and fainter */
+.chev{display:inline-block;width:.42em;height:.42em;margin:0 .14em 0 .02em;border:solid currentColor;border-width:.14em .14em 0 0;transform:rotate(45deg);vertical-align:.07em;opacity:.8}
+.t.open .chev{width:.3em;height:.3em;margin:0;border-width:.085em .085em 0 0;transform:rotate(135deg);vertical-align:.3em;opacity:.55}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
 #ready,#paused{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab));padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
   box-shadow:0 10px 40px #000a}
@@ -317,7 +318,7 @@ audio{width:100%;margin:6px 0 12px}
 Plain lines work too</pre>
       <p><code>#</code> headings make sections (more <code>#</code> = deeper). Lines starting <code>-</code>, <code>*</code> or <code>1.</code> are points; indent them to nest sub-points. <code>**bold**</code> highlights key words.</p>
       <p>Time is shared out by how much text each line has. To pin a budget, add <code>[2m]</code>, <code>[90s]</code> or <code>[1:30]</code> to a line &mdash; it covers that line and everything nested under it.</p>
-      <p>To keep the screen short, start a line with a reminder in square brackets: <code>- [Hook] The full point [30s]</code>. Only the reminder shows, with a small chevron, until you tap it.</p>
+      <p>To keep the screen short, start a line with a short reminder in square brackets: <code>- [Hook] The full point [30s]</code>. Only the reminder shows, with a chevron after it, until you tap it; then it opens to the full point. A time still goes at the end of the line. Brackets at the start holding only a time, such as <code>[2m]</code>, are read as a time.</p>
     </details>
   </section>
 
