@@ -75,7 +75,8 @@ Use notes with lines such as `- [Hook] The full point [30s]`; **Example** has th
 | Look at a line written with a reminder | Only the reminder shows, with a chevron pointing right after it, in the lilac accent colour, about as heavy as a letter and easy to see at arm's length; it otherwise looks like any other line |
 | Look at an opened line | Its chevron points down and is smaller and fainter |
 | Move onto a sub-point whose parent or heading has a reminder | The section title at the top uses the short version, with no chevron, whether or not that line is open |
-| Tap a reminder further down the screen | That one line opens to its full text (without the reminder or the time), the chevron points down, and it glides up into focus. Every other reminder stays folded |
+| Tap a reminder further down the screen | That one line opens at once, where it is, to its full text (without the reminder or the time) at the in-focus size, and the chevron points down. The list then eases gently up until the line sits at the usual focus position: about half a second for a short move, under a second from the bottom of the screen, starting and stopping softly with no jump. Every other reminder stays folded |
+| Tap a second reminder while the list is still easing | The second one opens where it is and the list eases to it instead; nothing jumps |
 | Tap the reminder that is in focus | It opens in place |
 | Tap an opened line | It folds back to the reminder and stays where it is |
 | Fold or open a line just above the one in focus | The line in focus does not jump |
