@@ -72,11 +72,19 @@ Use notes with lines such as `- [Hook] The full point [30s]`; **Example** has th
 
 | Check | Expected |
 | --- | --- |
-| Look at a line written with a reminder | Only the reminder shows, with a chevron pointing right after it, in the lilac accent colour, about as heavy as a letter and easy to see at arm's length; it otherwise looks like any other line |
-| Look at an opened line | Its chevron points down and is smaller and fainter |
+| Look at a line written with a reminder | Only the reminder shows, with a chevron pointing right after it, in the lilac accent colour, about as heavy as a letter and easy to see at arm's length. The reminder's text is a paler lilac, so it can be told from a plain line and from an opened one at a glance |
+| Look at an opened line | Its text is the normal white, and its chevron points down and is smaller and fainter |
+| A heading with a reminder, while you are on one of its sub-points | It is in the usual lavender of the section you are in, not the paler lilac |
 | Move onto a sub-point whose parent or heading has a reminder | The section title at the top uses the short version, with no chevron, whether or not that line is open |
-| Tap a reminder further down the screen | That one line opens at once, where it is, to its full text (without the reminder or the time) at the in-focus size, and the chevron points down. The list then eases gently up until the line sits at the usual focus position: about half a second for a short move, under a second from the bottom of the screen, starting and stopping softly with no jump. Every other reminder stays folded |
-| Tap a second reminder while the list is still easing | The second one opens where it is and the list eases to it instead; nothing jumps |
+| Tap a reminder further down the screen | That one line opens at once, where it is, to its full text (without the reminder or the time) at the in-focus size, with the bar beside it, and the chevron points down. Nothing on the screen below your finger jumps. Every other reminder stays folded |
+| Keep your hands off after opening it | It stays put while you read: about 2 seconds for a few words, about 4 for ten words, about 7 for twenty-five, never more than 9. Then the list glides gently up, taking about a second, until the line is at the usual focus position |
+| Open a long reminder near the bottom, so that it runs off the screen | It still waits where it is (a shorter wait, for the part you can see) before gliding up |
+| During the wait, swipe up slowly part of the way and let go | The opened line follows your finger at full size, waits again where you left it, then glides the rest of the way |
+| During the wait, flick up | It glides to the focus position straight away |
+| During the wait, swipe up a long way | Once the line reaches the focus position the notes scroll on as usual |
+| During the wait, tap another reminder | That one opens where it is and becomes the line in focus; the list waits for it and then glides to it |
+| During the wait, tap the opened line again | It folds where it is, and after a couple of seconds glides up to the focus position |
+| During the wait, press a clicker or arrow key | The list moves on to the next step at once |
 | Tap the reminder that is in focus | It opens in place |
 | Tap an opened line | It folds back to the reminder and stays where it is |
 | Fold or open a line just above the one in focus | The line in focus does not jump |

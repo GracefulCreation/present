@@ -16,7 +16,7 @@
 <style>
 :root{
   --bg:#0b0d11; --surface:#141820; --surface2:#1c222c; --line:#2a3240;
-  --text:#f3f5f9; --muted:#8d97a8; --accent:#b9a8ff;
+  --text:#f3f5f9; --muted:#8d97a8; --accent:#b9a8ff; --short:#cdc2ff;
   --ok:#4ade80; --ahead:#4cc9f0; --behind:#fbbf24; --late:#ff6b5e; --rec:#ff4d4d;
   --fs:32px;--k:.6;--up:.7;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
@@ -189,6 +189,8 @@ audio{width:100%;margin:6px 0 12px}
 /* a step with a short reminder: a small chevron marks it, pointing right when folded and down when opened */
 /* in the accent colour, to read as part of the app and not of the text. Folded: about the weight and size of a letter; opened: smaller and fainter */
 .chev{display:inline-block;width:.42em;height:.42em;margin:0 .14em 0 .02em;border:solid var(--accent);border-width:.105em .105em 0 0;transform:rotate(45deg);vertical-align:.07em}
+/* the folded text is tinted too, so short and full versions can be told apart at a glance; a line on the lavender path keeps that colour */
+.n:not(.path) .t.hk:not(.open){color:var(--short)}
 .t.open .chev{width:.3em;height:.3em;margin:0;border-width:.085em .085em 0 0;transform:rotate(135deg);vertical-align:.3em;opacity:.7}
 .n code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--surface2);border-radius:.25em;padding:0 .2em}
 #ready,#paused{position:absolute;left:16px;right:16px;bottom:calc(22px + var(--sab));padding:16px 18px;border-radius:18px;background:var(--accent);color:#15102b;text-align:center;
@@ -251,7 +253,7 @@ audio{width:100%;margin:6px 0 12px}
     <ul>
       <li><b>Scroll to move.</b> Drag or flick up and down, as on any page. The step arriving at the top grows as the one before it shrinks, and when you let go the list settles with one step in focus. Tapping does not move through the notes.</li>
       <li>The step you are on is large with a bar beside it. Lines in <span style="color:var(--accent)">lavender</span> above it are the section and point it belongs to; the lines below are what is coming next, slightly smaller and dimmer; faint lines above are done.</li>
-      <li><b>Reminders.</b> A step written as <code>[Hook] The full point</code> shows only the reminder, with a small chevron after it. Tap it to open the full point; it glides into focus. Tap it again to fold it back. Each one opens and folds on its own.</li>
+      <li><b>Reminders.</b> A step written as <code>[Hook] The full point</code> shows only the reminder, in a paler lilac with a small chevron after it. Tap it to open the full point where it is; after a moment to read it, it glides up into focus (or swipe it up yourself). Tap it again to fold it back. Each one opens and folds on its own.</li>
       <li>If a note is too long for the screen, drag through it and stop anywhere inside it; it will not spring back.</li>
       <li>The pace bar follows whichever step is in focus, so scrolling ahead to look at something will briefly show you as ahead.</li>
       <li>The bar above the section title ignores taps, apart from its two buttons. A Bluetooth clicker or keyboard also works: arrows, Page Up/Down, Space.</li>
@@ -860,18 +862,38 @@ function toggleStep(i){
   if(stay){render();animateTo(restAt(V.q),90)}else slideFrom(i,top0);
   persist();
 }
-/* Step i has just become the one in focus, at full size, but was at top0 on the screen. It is drawn there first,
-   and then the whole list eases gently to its usual place. */
+/* Step i has just become the one in focus, at full size, but was at top0 on the screen. It is drawn there and left
+   there (V.shift is how far below its usual place the list sits) for long enough to move the finger away and read it.
+   Only then does the list ease gently to its usual place. A swipe in the meantime moves the list as usual. */
 function slideFrom(i,top0){
-  cancelAnimationFrame(V.sraf);V.sraf=0;V.shift=0;render();
+  stopSlide();V.shift=0;render();
   const lim=P.stage.clientHeight*.9,d=Math.max(-lim,Math.min(lim,top0-S.els[i].getBoundingClientRect().top));
   if(Math.abs(d)<1)return;
-  V.shift=V.s0=d;V.st=performance.now();V.sd=450+Math.min(400,Math.abs(d)*.9);render();V.sraf=requestAnimationFrame(slide);
+  V.shift=d;render();holdFor(i);
+}
+function readMs(i){                                    // time to read the part of step i that is on the screen
+  const n=S.plan.nodes[i],r=S.els[i].getBoundingClientRect(),st=P.stage.getBoundingClientRect();
+  const seen=Math.max(0,Math.min(1,(Math.min(r.bottom,st.bottom)-Math.max(r.top,st.top))/Math.max(1,r.height)));
+  const words=plain(n.hook&&!S.open.has(i)?n.hook:n.text).split(/\s+/).filter(Boolean).length;
+  return Math.max(1600,Math.min(9000,1300+280*words*seen));
+}
+function stopSlide(){clearTimeout(V.hold);V.hold=0;cancelAnimationFrame(V.sraf);V.sraf=0}
+function holdFor(i){stopSlide();if(V.shift)V.hold=setTimeout(startSlide,readMs(i))}
+function startSlide(){
+  stopSlide();if(!S.on||!V.shift){V.shift=0;return}
+  V.s0=V.shift;V.st=performance.now();V.sd=600+Math.min(600,Math.abs(V.shift)*1.2);V.sraf=requestAnimationFrame(slide);
 }
 function slide(now){
   if(!S.on){V.sraf=0;V.shift=0;return}
   const p=Math.max(0,Math.min(1,(now-V.st)/V.sd)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
   V.shift=V.s0*(1-e);render();V.sraf=p<1?requestAnimationFrame(slide):0;
+}
+/* A scroll of u pixels (up is positive) first brings a line that is being held out of place towards the focus line;
+   what is left over scrolls the notes. Scrolling the other way carries the held line along with the finger. */
+function pull(u){
+  const s=V.shift;if(!s)return u;
+  if(u*s>0){const t=Math.sign(u)*Math.min(Math.abs(u),Math.abs(s));V.shift=s-t;return u-t}
+  const lim=P.stage.clientHeight*.9;V.shift=Math.max(-lim,Math.min(lim,s-u));return 0;
 }
 function commitSpent(){const t=elapsed();if(S.idx>=0)S.spent[S.idx]+=t-S.enter;S.enter=t}
 function setPaused(p){
@@ -886,7 +908,7 @@ function go(d){
   if(S.paused){setPaused(false);return}
   const to=d>0?nextStop(V.target):prevStop(V.target);
   if(to==null){if(d>0)toast('End of notes \u2014 open the menu to finish');return}
-  navigator.vibrate?.(d>0?10:[8,50,8]);animateTo(to,70);
+  navigator.vibrate?.(d>0?10:[8,50,8]);if(V.shift)startSlide();animateTo(to,70);
 }
 
 /* The outline scrolls like a page. V.q is the scroll position in pixels, counted as if every step were shown at
@@ -894,7 +916,7 @@ function go(d){
    it shrinks, in step with the finger from the first pixel, while the next one grows. Only a step taller than the
    screen stays large until its last stretch, so that it can be read through. Every step's text is laid out once at full size and only scaled,
    so its line breaks never change, and each step's height is its full height times its scale. */
-const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100,k:.6,shift:0,sraf:0};
+const V={q:0,target:0,H:[],P:[0],i:-1,raf:0,last:0,tau:70,room:0,anchor:0,max:0,zmax:100,k:.6,shift:0,sraf:0,hold:0};
 const clampQ=q=>Math.max(0,Math.min(V.max,q));
 const zone=i=>V.H[i]>V.room?Math.min(V.zmax,V.H[i]):V.H[i];      // the stretch of a step's travel over which it hands over to the next
 function indexAt(q){const n=V.H.length;let i=Math.min(n-1,Math.max(0,V.i));while(i<n-1&&q>=V.P[i+1])i++;while(i>0&&q<V.P[i])i--;return i}
@@ -909,7 +931,7 @@ function measure(){
   V.max=V.P[n-1]+Math.max(0,V.H[n-1]-V.room);V.i=-1;
 }
 function relayout(idx){measure();jump(V.P[Math.max(0,Math.min(idx,S.els.length-1))])}
-function jump(q){cancelAnimationFrame(V.raf);V.raf=0;cancelAnimationFrame(V.sraf);V.sraf=0;V.shift=0;V.q=V.target=clampQ(q);render()}
+function jump(q){cancelAnimationFrame(V.raf);V.raf=0;stopSlide();V.shift=0;V.q=V.target=clampQ(q);render()}
 function render(){
   const n=S.els.length,q=V.q=clampQ(V.q),i=indexAt(q),r=V.P[i+1]-q;        // r: how far the next step's top is below the focus line
   const t=i<n-1?Math.max(0,Math.min(1,1-r/zone(i))):0;
@@ -1029,22 +1051,22 @@ async function loadSummaryRec(sum,mem){
     :one?'':'The talk was resumed and the parts could not be joined, so they save as separate files. ')
     +'A copy stays in this browser until you delete this talk.';
 }
-function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}clearInterval(tickT);clearInterval(meterT);$('#sheet').classList.remove('on');try{wake?.release()}catch{}wake=null;exitFull()}
+function leavePresent(){S.on=false;stopSlide();V.shift=0;try{screen.orientation?.unlock?.()}catch{}clearInterval(tickT);clearInterval(meterT);$('#sheet').classList.remove('on');try{wake?.release()}catch{}wake=null;exitFull()}
 
 /* ---- present input ---- */
 {const tap=$('#tap');let g=null,wheelT=0;
   tap.addEventListener('pointerdown',e=>{
     if(e.button||g||e.target.closest('#hud'))return;                   // the top bar is not a tap area: only its two buttons do anything
-    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,q0:V.q,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]],i:S.els.indexOf(e.target.closest?.('.n'))};
+    g={id:e.pointerId,y0:e.clientY,t0:e.timeStamp,moved:false,caught:!!V.raf,pts:[[e.timeStamp,e.clientY]],i:S.els.indexOf(e.target.closest?.('.n'))};
     if(V.raf){cancelAnimationFrame(V.raf);V.raf=0;V.target=V.q}       // a touch stops a scroll that is still gliding
     try{tap.setPointerCapture(e.pointerId)}catch{}
   });
   tap.addEventListener('pointermove',e=>{
     if(!g||e.pointerId!==g.id)return;
     const dy=e.clientY-g.y0;
-    if(!g.moved){if(Math.abs(dy)<10)return;g.moved=true;g.y0+=Math.sign(dy)*10}
+    if(!g.moved){if(Math.abs(dy)<10)return;g.moved=true;g.y=e.clientY;stopSlide()}      // a swipe takes over from a line that is waiting or easing into place
     g.pts.push([e.timeStamp,e.clientY]);while(g.pts.length>2&&e.timeStamp-g.pts[0][0]>120)g.pts.shift();
-    V.q=V.target=clampQ(g.q0-(e.clientY-g.y0));render();
+    V.q=V.target=clampQ(V.q+pull(g.y-e.clientY));g.y=e.clientY;render();
   });
   const end=e=>{
     if(!g||e.pointerId!==g.id)return;
@@ -1060,11 +1082,12 @@ function leavePresent(){S.on=false;try{screen.orientation?.unlock?.()}catch{}cle
     const pts=h.pts.filter(p=>e.timeStamp-p[0]<=120);                                  // a finger that paused before lifting is not a flick
     const a=pts[0],b=pts[pts.length-1],v=pts.length>1&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;   // px per ms; up is negative
     const fling=Math.abs(v)>.25&&e.type!=='pointercancel';
+    if(V.shift){fling&&v*V.shift<0?startSlide():holdFor(indexAt(V.q));return}      // still out of place: a flick towards the focus line sends it there now, otherwise it waits again
     animateTo(restAt(V.q-(fling?v*300:0)),fling?200:90);
   };
   tap.addEventListener('pointerup',end);tap.addEventListener('pointercancel',end);
-  tap.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(V.raf);V.raf=0;V.q=V.target=clampQ(V.q+e.deltaY);render();
-    clearTimeout(wheelT);wheelT=setTimeout(()=>animateTo(restAt(V.q),90),140)},{passive:false});
+  tap.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(V.raf);V.raf=0;stopSlide();V.q=V.target=clampQ(V.q+pull(e.deltaY));render();
+    clearTimeout(wheelT);wheelT=setTimeout(()=>V.shift?holdFor(indexAt(V.q)):animateTo(restAt(V.q),90),140)},{passive:false});
 }
 const sheet=$('#sheet');
 function openMenu(){$('#mPause').textContent=S.paused?'Resume timer':'Pause timer'+(Rec.state==='rec'?' and recording':'');$('#mPause').disabled=!S.started;
